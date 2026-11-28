@@ -196,6 +196,26 @@
     }
   }
 
+  function punchOutBlockingWindows(ctx) {
+    for (let j = 0; j < externalWindowLedges.length; j++) {
+      const win = externalWindowLedges[j];
+      if (!isBlockingWindow(win)) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      if (win.isMax) {
+        ctx.rect(0, 0, width, height);
+      } else if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(win.x, win.y, win.w, win.h, 10);
+      } else {
+        ctx.rect(win.x, win.y, win.w, win.h);
+      }
+      ctx.fillStyle = '#000000';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function renderOverlayOvercast(ctx) {
     initOverlayWeather();
     for (let m of overlayMistWisps) {
@@ -214,6 +234,7 @@
       ctx.arc(m.x, m.y, m.rx, 0, Math.PI * 2);
       ctx.fill();
     }
+    punchOutBlockingWindows(ctx);
   }
 
   function renderOverlayPartlyCloudy(ctx) {
@@ -242,6 +263,7 @@
       ctx.fill();
     }
     ctx.restore();
+    punchOutBlockingWindows(ctx);
   }
 
   function renderOverlayClearDay(ctx) {
@@ -274,6 +296,7 @@
         ctx.stroke();
       }
     }
+    punchOutBlockingWindows(ctx);
   }
 
   function renderOverlayClearNight(ctx) {
@@ -320,6 +343,7 @@
         ctx.fill();
       }
     }
+    punchOutBlockingWindows(ctx);
   }
 
   function renderOverlayOvercastNight(ctx) {
@@ -340,6 +364,7 @@
       ctx.arc(m.x, m.y, m.rx, 0, Math.PI * 2);
       ctx.fill();
     }
+    punchOutBlockingWindows(ctx);
   }
   let thermalScore = 50;
   let isHot = false;
