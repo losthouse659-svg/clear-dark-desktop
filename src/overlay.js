@@ -300,50 +300,8 @@
   }
 
   function renderOverlayClearNight(ctx) {
-    const now = performance.now();
-    if (!overlayActiveMeteor && now - lastOverlayMeteorTime > 5000 + Math.random() * 5000) {
-      lastOverlayMeteorTime = now;
-      overlayActiveMeteor = {
-        x: Math.random() * (width * 0.65),
-        y: 20 + Math.random() * (height * 0.3),
-        vx: 14 + Math.random() * 6,
-        vy: 6 + Math.random() * 4,
-        len: 120 + Math.random() * 60,
-        alpha: 1.0,
-        decay: 0.02
-      };
-    }
-
-    if (overlayActiveMeteor) {
-      overlayActiveMeteor.x += overlayActiveMeteor.vx;
-      overlayActiveMeteor.y += overlayActiveMeteor.vy;
-      overlayActiveMeteor.alpha -= overlayActiveMeteor.decay;
-
-      if (overlayActiveMeteor.alpha <= 0 || overlayActiveMeteor.x > width + 100) {
-        overlayActiveMeteor = null;
-      } else {
-        const tailX = overlayActiveMeteor.x - (overlayActiveMeteor.vx / Math.hypot(overlayActiveMeteor.vx, overlayActiveMeteor.vy)) * overlayActiveMeteor.len;
-        const tailY = overlayActiveMeteor.y - (overlayActiveMeteor.vy / Math.hypot(overlayActiveMeteor.vx, overlayActiveMeteor.vy)) * overlayActiveMeteor.len;
-
-        const grad = ctx.createLinearGradient(tailX, tailY, overlayActiveMeteor.x, overlayActiveMeteor.y);
-        grad.addColorStop(0, 'rgba(160, 220, 255, 0)');
-        grad.addColorStop(0.7, `rgba(180, 235, 255, ${(overlayActiveMeteor.alpha * 0.8).toFixed(2)})`);
-        grad.addColorStop(1, `rgba(255, 255, 255, ${overlayActiveMeteor.alpha.toFixed(2)})`);
-
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(overlayActiveMeteor.x, overlayActiveMeteor.y);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(overlayActiveMeteor.x, overlayActiveMeteor.y, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${overlayActiveMeteor.alpha.toFixed(2)})`;
-        ctx.fill();
-      }
-    }
-    punchOutBlockingWindows(ctx);
+    // Meteors & stars are rendered on the desktop wallpaper canvas (app.js), never over foreground apps/games
+    overlayActiveMeteor = null;
   }
 
   function renderOverlayOvercastNight(ctx) {
