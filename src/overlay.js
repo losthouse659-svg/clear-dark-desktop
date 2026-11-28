@@ -78,48 +78,45 @@
   function renderOverlayRain(ctx) {
     initOverlayWeather();
 
-    // 1. Wet glossy sheen on top edge of active application windows
-    for (let i = externalWindowLedges.length - 1; i >= 0; i--) {
-      const ledge = externalWindowLedges[i];
-      if (ledge.isMax) continue;
+    // 1. Falling raindrops (will be clipped out of window interiors so rain never covers app content)
+    for (let p of overlayRainDrops) {
+      p.x += p.speedX;
+      p.y += p.speed;
 
-      const edgeGrad = ctx.createLinearGradient(ledge.x, ledge.y, ledge.x, ledge.y + 6);
-      edgeGrad.addColorStop(0, 'rgba(200, 245, 255, 0.75)');
-      edgeGrad.addColorStop(0.4, 'rgba(120, 215, 255, 0.35)');
-      edgeGrad.addColorStop(1, 'rgba(120, 215, 255, 0)');
-      ctx.fillStyle = edgeGrad;
-      ctx.fillRect(ledge.x, ledge.y, ledge.w, 6);
-
-      // Punch out under overlapping foreground windows
-      for (let j = 0; j < i; j++) {
-        const front = externalWindowLedges[j];
-        ctx.save();
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.beginPath();
-        if (front.isMax) {
-          ctx.rect(0, 0, width, height);
-        } else if (typeof ctx.roundRect === 'function') {
-          ctx.roundRect(front.x, front.y, front.w, front.h, 10);
-        } else {
-          ctx.rect(front.x, front.y, front.w, front.h);
-        }
-        ctx.fillStyle = '#000000';
-        ctx.fill();
-        ctx.restore();
+      if (p.y > height) {
+        p.y = -25;
+        p.x = Math.random() * (width + 250) - 100;
       }
+      if (p.x > width + 120) p.x = -50;
+
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      const endX = p.x + p.speedX * 1.8;
+      const endY = p.y + p.len;
+      ctx.lineTo(endX, endY);
+
+      const rGrad = ctx.createLinearGradient(p.x, p.y, endX, endY);
+      rGrad.addColorStop(0, `rgba(160, 225, 255, ${(p.alpha * 0.12).toFixed(2)})`);
+      rGrad.addColorStop(0.7, `rgba(215, 245, 255, ${(p.alpha * 0.55).toFixed(2)})`);
+      rGrad.addColorStop(1, `rgba(255, 255, 255, ${(p.alpha * 0.78).toFixed(2)})`);
+
+      ctx.strokeStyle = rGrad;
+      ctx.lineWidth = p.thickness;
+      ctx.stroke();
     }
 
-    // 2. Water drips running down application window glass panes
+    // 2. Water drips running down outer left/right edges of non-maximized application windows
     if (Math.random() < 0.55 && windowRainDrips.length < 75 && externalWindowLedges.length > 0) {
       const randLedge = externalWindowLedges[Math.floor(Math.random() * externalWindowLedges.length)];
       if (!randLedge.isMax && randLedge.w > 80 && randLedge.h > 80) {
+        const isLeft = Math.random() < 0.5;
         windowRainDrips.push({
-          x: randLedge.x + 12 + Math.random() * (randLedge.w - 24),
-          y: randLedge.y + 2,
+          x: isLeft ? (randLedge.x - 2) : (randLedge.x + randLedge.w + 2),
+          y: randLedge.y + 4,
           vy: 1.4 + Math.random() * 2.2,
           radius: 1.1 + Math.random() * 1.0,
           trailLen: 16 + Math.random() * 24,
-          alpha: 0.85 + Math.random() * 0.15,
+          alpha: 0.75 + Math.random() * 0.20,
           bottomY: randLedge.y + randLedge.h - 6
         });
       }
@@ -138,7 +135,7 @@
       ctx.beginPath();
       ctx.moveTo(d.x, Math.max(d.y - d.trailLen, 0));
       ctx.lineTo(d.x, d.y);
-      ctx.strokeStyle = `rgba(195, 238, 255, ${(d.alpha * 0.65).toFixed(2)})`;
+      ctx.strokeStyle = `rgba(195, 238, 255, ${(d.alpha * 0.55).toFixed(2)})`;
       ctx.lineWidth = 1.3;
       ctx.stroke();
 
@@ -148,31 +145,54 @@
       ctx.fill();
     }
 
-    // 3. Dense falling raindrops showering over the windows
-    for (let p of overlayRainDrops) {
-      p.x += p.speedX;
-      p.y += p.speed;
-
-      if (p.y > height) {
-        p.y = -25;
-        p.x = Math.random() * (width + 250) - 100;
-      }
-      if (p.x > width + 120) p.x = -50;
-
+    // 3. Punch out all blocking window interiors so rain never falls in front of / over any app window
+    for (let j = 0; j < externalWindowLedges.length; j++) {
+      const win = externalWindowLedges[j];
+      if (!isBlockingWindow(win)) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
       ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      const endX = p.x + p.speedX * 1.8;
-      const endY = p.y + p.len;
-      ctx.lineTo(endX, endY);
+      if (win.isMax) {
+        ctx.rect(0, 0, width, height);
+      } else if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(win.x, win.y, win.w, win.h, 10);
+      } else {
+        ctx.rect(win.x, win.y, win.w, win.h);
+      }
+      ctx.fillStyle = '#000000';
+      ctx.fill();
+      ctx.restore();
+    }
 
-      const rGrad = ctx.createLinearGradient(p.x, p.y, endX, endY);
-      rGrad.addColorStop(0, `rgba(160, 225, 255, ${(p.alpha * 0.2).toFixed(2)})`);
-      rGrad.addColorStop(0.7, `rgba(215, 245, 255, ${(p.alpha * 0.85).toFixed(2)})`);
-      rGrad.addColorStop(1, `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`);
+    // 4. Wet glossy sheen on top edge of non-maximized application windows
+    for (let i = externalWindowLedges.length - 1; i >= 0; i--) {
+      const ledge = externalWindowLedges[i];
+      if (ledge.isMax) continue;
 
-      ctx.strokeStyle = rGrad;
-      ctx.lineWidth = p.thickness;
-      ctx.stroke();
+      const edgeGrad = ctx.createLinearGradient(ledge.x, ledge.y, ledge.x, ledge.y + 6);
+      edgeGrad.addColorStop(0, 'rgba(200, 245, 255, 0.70)');
+      edgeGrad.addColorStop(0.4, 'rgba(120, 215, 255, 0.30)');
+      edgeGrad.addColorStop(1, 'rgba(120, 215, 255, 0)');
+      ctx.fillStyle = edgeGrad;
+      ctx.fillRect(ledge.x, ledge.y, ledge.w, 6);
+
+      for (let j = 0; j < i; j++) {
+        const front = externalWindowLedges[j];
+        if (!isBlockingWindow(front)) continue;
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        if (front.isMax) {
+          ctx.rect(0, 0, width, height);
+        } else if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(front.x, front.y, front.w, front.h, 10);
+        } else {
+          ctx.rect(front.x, front.y, front.w, front.h);
+        }
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+        ctx.restore();
+      }
     }
   }
 
