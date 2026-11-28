@@ -1,0 +1,12 @@
+{
+  "name": "clear-dark-desktop",
+  "version": "1.0.0",
+  "description": "Clear Dark Aesthetic Glassmorphism Desktop Dashboard for Lokas",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^40.0.0"
+  }
+}
