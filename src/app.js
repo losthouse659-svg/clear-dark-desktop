@@ -124,9 +124,99 @@ document.addEventListener('DOMContentLoaded', () => {
   initSystemPills();
   listenToSystemMedia();
   initWinterMode();
+  initLanguageSetup();
   initCyberSFX();
   initAudioVisualizer();
 });
+
+window.openLanguageSetup = () => {
+  const modal = document.getElementById('languageSetupModal');
+  if (modal) modal.style.display = 'flex';
+};
+
+function applyAppLanguage(lang) {
+  const isEn = (lang === 'en');
+  try { localStorage.setItem('clear_dark_app_lang', isEn ? 'en' : 'cs'); } catch {}
+  document.documentElement.lang = isEn ? 'en' : 'cs';
+
+  const labelMap = isEn ? {
+    snow: 'Winter / Snow',
+    rain: 'Rain',
+    overcast: 'Overcast / Fog',
+    partlyCloudy: 'Partly Cloudy',
+    clearDay: 'Clear Day',
+    clearNight: 'Clear Night',
+    overcastNight: 'Overcast Night'
+  } : {
+    snow: 'Zima / Sníh',
+    rain: 'Déšť',
+    overcast: 'Zataženo / Mlha',
+    partlyCloudy: 'Polozataženo',
+    clearDay: 'Světlo / Jasno',
+    clearNight: 'Jasná noc',
+    overcastNight: 'Zatažená noc'
+  };
+  Object.assign(weatherModeLabels, labelMap);
+
+  const modeTag = document.getElementById('wslModeTag');
+  if (modeTag) {
+    modeTag.textContent = (isEn ? 'Mode: ' : 'Režim: ') + (weatherModeLabels[currentWeatherMode] || currentWeatherMode);
+  }
+
+  const chipNames = {
+    snow: isEn ? 'Snow' : 'Sněžení',
+    rain: isEn ? 'Rain' : 'Déšť',
+    overcast: isEn ? 'Overcast' : 'Zataženo',
+    partlyCloudy: isEn ? 'Partly Cloudy' : 'Polozataženo',
+    clearDay: isEn ? 'Clear Day' : 'Světlo / Jasno',
+    clearNight: isEn ? 'Clear Night' : 'Jasná noc',
+    overcastNight: isEn ? 'Overcast Night' : 'Zatažená noc'
+  };
+  document.querySelectorAll('.ws-weather-chip').forEach(ch => {
+    const m = ch.getAttribute('data-weather-mode');
+    const nameEl = ch.querySelector('.chip-name');
+    if (nameEl && chipNames[m]) nameEl.textContent = chipNames[m];
+  });
+
+  const setBtnText = (id, csText, enText) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const span = el.querySelector('span:last-child');
+      if (span) span.textContent = isEn ? enText : csText;
+    }
+  };
+  setBtnText('btnOpenWinterSettings', 'Nastavení', 'Settings');
+  setBtnText('btnWallpaper', 'Tapeta', 'Wallpaper');
+}
+window.applyAppLanguage = applyAppLanguage;
+
+function initLanguageSetup() {
+  const modal = document.getElementById('languageSetupModal');
+  const btnCs = document.getElementById('btnSelectLangCs');
+  const btnEn = document.getElementById('btnSelectLangEn');
+
+  let savedLang = null;
+  try { savedLang = localStorage.getItem('clear_dark_app_lang'); } catch {}
+
+  if (savedLang === 'en' || savedLang === 'cs') {
+    applyAppLanguage(savedLang);
+  } else if (modal) {
+    modal.style.display = 'flex';
+  }
+
+  if (btnCs) {
+    btnCs.addEventListener('click', () => {
+      applyAppLanguage('cs');
+      if (modal) modal.style.display = 'none';
+    });
+  }
+  if (btnEn) {
+    btnEn.addEventListener('click', () => {
+      applyAppLanguage('en');
+      if (modal) modal.style.display = 'none';
+    });
+  }
+}
 
 // ==========================================================================
 // 1. Multi-Mode Navigation

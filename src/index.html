@@ -1173,6 +1173,29 @@
     </div>
   </div>
 
+  <!-- ====================================================================
+       FIRST-RUN LANGUAGE SETUP MODAL
+       ==================================================================== -->
+  <div id="languageSetupModal" style="display:none; position:fixed; inset:0; z-index:20000; background:rgba(6, 9, 15, 0.86); backdrop-filter:blur(18px); align-items:center; justify-content:center;">
+    <div style="width:460px; max-width:92vw; background:rgba(14, 19, 30, 0.94); border:1px solid rgba(0, 215, 255, 0.35); border-radius:22px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,0.65), 0 0 32px rgba(0,215,255,0.12); text-align:center; color:#e6f4ff; font-family:inherit;">
+      <div style="font-size:12px; letter-spacing:2px; color:#5ce1ff; font-weight:700; margin-bottom:8px;">FIRST-RUN SETUP</div>
+      <h2 style="margin:0 0 8px 0; font-size:22px; font-weight:700; color:#ffffff;">Vyber jazyk / Choose Language</h2>
+      <p style="margin:0 0 22px 0; font-size:13px; color:#8fa8c8;">Toto nastavení se zobrazí jen při prvním spuštění aplikace.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <button id="btnSelectLangCs" type="button" style="cursor:pointer; background:rgba(24, 34, 54, 0.85); border:1px solid rgba(0, 215, 255, 0.35); border-radius:16px; padding:18px 14px; color:#ffffff; transition:all 0.2s;">
+          <div style="font-size:28px; margin-bottom:6px;">🇨🇿</div>
+          <div style="font-size:15px; font-weight:700;">Čeština</div>
+          <div style="font-size:11px; color:#8fa8c8; margin-top:4px;">České rozhraní</div>
+        </button>
+        <button id="btnSelectLangEn" type="button" style="cursor:pointer; background:rgba(24, 34, 54, 0.85); border:1px solid rgba(0, 215, 255, 0.35); border-radius:16px; padding:18px 14px; color:#ffffff; transition:all 0.2s;">
+          <div style="font-size:28px; margin-bottom:6px;">🇬🇧</div>
+          <div style="font-size:15px; font-weight:700;">English</div>
+          <div style="font-size:11px; color:#8fa8c8; margin-top:4px;">English interface</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

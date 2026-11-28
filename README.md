@@ -14,6 +14,9 @@ Custom OLED dark glassmorphism desktop replacement & live atmospheric weather en
 - **Standalone Windows Installer**:
   - Includes a single-file `ClearDarkDesktop-Setup.exe` builder (`ClearDarkDesktopInstaller.cs`) that deploys the app + Electron runtime to `%LocalAppData%\ClearDarkDesktop` and configures automatic startup on Windows boot.
 
+## Download & Quick Install (Windows 10 / 11)
+Download **`ClearDarkDesktop-Setup.exe`** from [Releases](https://github.com/losthouse659-svg/clear-dark-desktop/releases) — it bundles the full app and Electron runtime, configures automatic startup on Windows boot, and launches immediately without needing Node.js.
+
 ## Running from Source
 ```bash
 npm install
