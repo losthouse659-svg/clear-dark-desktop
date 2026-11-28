@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clear Dark Desktop</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body class="desktop-body">
+  <!-- Dynamic desktop wallpaper background layers -->
+  <div class="desktop-wallpaper-layer" id="bgWallpaperLayer"></div>
+  <div class="desktop-wallpaper-overlay" id="bgWallpaperOverlay"></div>
+
+  <!-- Interactive Winter Snow Canvas & Ground Layer -->
+  <canvas id="winterSnowCanvas" class="winter-snow-canvas"></canvas>
+  <canvas id="winterFrostCanvas" class="winter-frost-canvas"></canvas>
+
+  <!-- Winter Mode Cyber HUD Toast Notification -->
+  <div class="winter-toast" id="winterToast"></div>
+
+  <!-- MEGA FANCY ZIMNÍ HLAVNÍ MENU (WINTER MAIN MENU & CYBER COMMAND HUB) -->
+  <div class="winter-settings-backdrop" id="winterMainMenuModal" style="display: none;">
+    <div class="winter-main-menu-card">
+      
+      <!-- Holographic Frost Shimmer Effect Overlays -->
+      <div class="wmm-card-frost-glare"></div>
+
+      <!-- Header Section -->
+      <div class="wmm-header">
+        <div class="wmm-header-left">
+          <div class="wmm-holo-snowflake-wrap">
+            <div class="wmm-holo-snowflake">❄️</div>
+            <div class="wmm-holo-ring"></div>
+          </div>
+          <div class="wmm-header-text">
+            <div class="wmm-main-title">
+              <span class="wmm-title-gradient">ZIMNÍ HLAVNÍ MENU</span>
+              <span class="wmm-version-tag">CYBER WINTER HUB</span>
+            </div>
+            <div class="wmm-sub-title">Interaktivní sváteční řídící centrum • Fyzika sněhu & herní optimalizace</div>
+          </div>
+        </div>
+
+        <button class="wmm-close-btn" id="btnWinterMainMenuClose" title="Zavřít menu (Esc)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Live Holiday Telemetry Strip -->
+      <div class="wmm-telemetry-strip">
+        <div class="wmm-tele-chip" id="wmmTeleXmas">
+          <span class="wmm-chip-icon">🎄</span>
+          <span class="wmm-chip-label">DO VÁNOC:</span>
+          <span class="wmm-chip-value" id="wmmTeleXmasVal">29 DNÍ</span>
+        </div>
+        <div class="wmm-tele-chip" id="wmmTeleFlakes">
+          <span class="wmm-chip-icon">❄️</span>
+          <span class="wmm-chip-label">AKTIVNÍ VLOČKY:</span>
+          <span class="wmm-chip-value" id="wmmTeleFlakesVal">210 ks</span>
+        </div>
+        <div class="wmm-tele-chip" id="wmmTeleDepth">
+          <span class="wmm-chip-icon">🌨️</span>
+          <span class="wmm-chip-label">POKRÝVKA:</span>
+          <span class="wmm-chip-value" id="wmmTeleDepthVal">AKTIVNÍ</span>
+        </div>
+        <div class="wmm-tele-chip" id="wmmTeleFps">
+          <span class="wmm-chip-icon">⚡</span>
+          <span class="wmm-chip-label">REŽIM:</span>
+          <span class="wmm-chip-value wmm-val-fps" id="wmmTeleFpsVal">60 FPS</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs Bar -->
+      <div class="wmm-tabs-bar">
+        <button class="wmm-tab-btn active" data-tab="actions" id="wmmTabBtnActions">
+          <span class="wmm-tab-icon">🌟</span>
+          <span>Rychlé Akce & Hračky</span>
+        </button>
+        <button class="wmm-tab-btn" data-tab="physics" id="wmmTabBtnPhysics">
+          <span class="wmm-tab-icon">❄️</span>
+          <span>Fyzika & Sněžení</span>
+        </button>
+        <button class="wmm-tab-btn" data-tab="decor" id="wmmTabBtnDecor">
+          <span class="wmm-tab-icon">🎄</span>
+          <span>Vánoční Dílna & Světla</span>
+        </button>
+        <button class="wmm-tab-btn" data-tab="perf" id="wmmTabBtnPerf">
+          <span class="wmm-tab-icon">⚡</span>
+          <span>Herní Režim & SFX</span>
+        </button>
+        <button class="wmm-tab-btn" data-tab="weather" id="wmmTabBtnWeather">
+          <span class="wmm-tab-icon">🌦️</span>
+          <span>Reálné Počasí</span>
+        </button>
+      </div>
+
+      <!-- Tabs Content Container -->
+      <div class="wmm-body-scroll">
+        
+        <!-- ================= TAB 1: RYCHLÉ AKCE ================= -->
+        <div class="wmm-tab-content active" id="wmmTabActions">
+          <div class="wmm-actions-grid">
+            
+            <!-- Card 1: Snow Plow Truck -->
+            <div class="wmm-action-card wmm-card-amber">
+              <div class="wmm-ac-top">
+                <span class="wmm-ac-icon">🚜</span>
+                <span class="wmm-ac-badge">INTERAKTIVNÍ STROJ</span>
+              </div>
+              <div class="wmm-ac-title">ODHRNOVAČ SNĚHU</div>
+              <div class="wmm-ac-desc">Vyšle těžký sněžný pluh napříč spodní hranou obrazovky s blikajícím majákem a odhrne veškerý napadaný sníh na liště.</div>
+              <button class="wmm-ac-btn btn-plow-trigger" id="wmmBtnDispatchPlow">
+                <span>🚜 SPUSTIT ODHRNOVAČ</span>
+              </button>
+            </div>
+
+            <!-- Card 2: Snowball Launcher -->
+            <div class="wmm-action-card wmm-card-cyan">
+              <div class="wmm-ac-top">
+                <span class="wmm-ac-icon">☃️</span>
+                <span class="wmm-ac-badge" id="wmmSnowballStatusBadge">KLIKNI A HÁZEJ</span>
+              </div>
+              <div class="wmm-ac-title">SNĚHOVÝ VRHAČ</div>
+              <div class="wmm-ac-desc">Aktivuje zaměřovač sněhových koulí. Kliknutím kamkoliv na plochu či okna mrštíš sněhovou kouli s ledovým roztříštěním!</div>
+              <button class="wmm-ac-btn btn-snowball-trigger" id="wmmBtnSnowballMode">
+                <span>🎯 HODIT SNĚHOVOU KOULI</span>
+              </button>
+            </div>
+
+            <!-- Card 3: Instant Frost Sweep -->
+            <div class="wmm-action-card wmm-card-frost">
+              <div class="wmm-ac-top">
+                <span class="wmm-ac-icon">🧹</span>
+                <span class="wmm-ac-badge">OKAMŽITÝ ÚKLID</span>
+              </div>
+              <div class="wmm-ac-title">BLESKOVÝ ÚKLID SNĚHU</div>
+              <div class="wmm-ac-desc">Okamžitě sfoukne a vyčistí všechen usazený sníh ze spodní lišty, karet a oken aplikací s ledovou rázovou vlnou.</div>
+              <button class="wmm-ac-btn btn-sweep-trigger" id="wmmBtnClearSnowSweep">
+                <span>💨 VYMÉST VEŠKERÝ SNÍH</span>
+              </button>
+            </div>
+
+            <!-- Card 4: Blizzard Rush -->
+            <div class="wmm-action-card wmm-card-purple">
+              <div class="wmm-ac-top">
+                <span class="wmm-ac-icon">🌪️</span>
+                <span class="wmm-ac-badge">EXTRÉMNÍ FX</span>
+              </div>
+              <div class="wmm-ac-title">POLÁRNÍ VÁNICE (6s)</div>
+              <div class="wmm-ac-desc">Spustí bleskový 6sekundový příval polární vánice s bouřícím větrem, masivní hustotou vloček a sound efektem vichřice.</div>
+              <button class="wmm-ac-btn btn-blizzard-trigger" id="wmmBtnBlizzardRush">
+                <span>🌪️ VYVOLAT VÁNICI</span>
+              </button>
+            </div>
+
+            <!-- Card 5: Random Surprise Gift -->
+            <div class="wmm-action-card wmm-card-emerald">
+              <div class="wmm-ac-top">
+                <span class="wmm-ac-icon">🎁</span>
+                <span class="wmm-ac-badge">DÁRKY NA PLOŠE</span>
+              </div>
+              <div class="wmm-ac-title">NADĚLIT VÁNOČNÍ DÁREK</div>
+              <div class="wmm-ac-desc">Umístí na plochu zabalený 3D dárek se stuhou. Dárky můžeš po ploše myší libovolně přetahovat a tlačítky měnit jejich velikost!</div>
+              <button class="wmm-ac-btn btn-gift-trigger" id="wmmBtnDropRandomGift">
+                <span>🎁 NADĚLIT NÁHODNÝ DÁREK</span>
+              </button>
+            </div>
+
+            <!-- Card 6: Holiday Lights Toggle -->
+            <div class="wmm-action-card wmm-card-gold">
+              <div class="wmm-ac-top">
+                <span class="wmm-ac-icon">💡</span>
+                <span class="wmm-ac-badge">ATMOSFÉRA</span>
+              </div>
+              <div class="wmm-ac-title">VÁNOČNÍ ŘETĚZ SVĚTÝLEK</div>
+              <div class="wmm-ac-desc">Přepíná zavěšený světelný řetěz s pulzujícími žárovkami. Můžeš jej roztáhnout přes celou obrazovku nebo pověsit nad karty.</div>
+              <button class="wmm-ac-btn btn-lights-trigger" id="wmmBtnToggleLightsQuick">
+                <span id="wmmBtnToggleLightsText">💡 PŘEPNOUT SVĚTÝLKA</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 2: FYZIKA & SNĚŽENÍ ================= -->
+        <div class="wmm-tab-content" id="wmmTabPhysics">
+          <div class="wmm-controls-section">
+            
+            <!-- Intensity Slider + Presets -->
+            <div class="wmm-control-panel">
+              <div class="wmm-cp-header">
+                <div class="wmm-cph-info">
+                  <span class="wmm-cp-title">❄️ INTENZITA SNĚŽENÍ (POČET VLOČEK)</span>
+                  <span class="wmm-cp-desc">Počet simultánně simulovaných vloček s fyzikální kolizí</span>
+                </div>
+                <span class="wmm-val-pill" id="wmmIntensityVal">210 vloček</span>
+              </div>
+
+              <input type="range" class="wmm-range-slider" id="wmmIntensitySlider" min="40" max="850" step="10" value="210">
+
+              <div class="wmm-presets-row">
+                <button class="wmm-preset-chip" data-flakes="80">🌙 Tichá noc (80)</button>
+                <button class="wmm-preset-chip" data-flakes="220">❄️ Zimní idylka (220)</button>
+                <button class="wmm-preset-chip" data-flakes="450">🌨️ Husté sněžení (450)</button>
+                <button class="wmm-preset-chip" data-flakes="750">🌪️ Arktická bouře (750)</button>
+              </div>
+            </div>
+
+            <!-- Wind Drift Controls -->
+            <div class="wmm-control-panel">
+              <div class="wmm-cp-header">
+                <div class="wmm-cph-info">
+                  <span class="wmm-cp-title">🌬️ VÍTR & DRIFT VLOČEK</span>
+                  <span class="wmm-cp-desc">Horizontální unášení sněhu a aerodynamický sklon</span>
+                </div>
+                <span class="wmm-val-pill" id="wmmWindVal">BEZVĚTŘÍ</span>
+              </div>
+              <div class="wmm-presets-row wind-row">
+                <button class="wmm-preset-chip wind-chip" data-wind="-1.8">⬅️ Západní vítr</button>
+                <button class="wmm-preset-chip wind-chip active" data-wind="0.0">⬇️ Bezvětří</button>
+                <button class="wmm-preset-chip wind-chip" data-wind="1.8">➡️ Východní vítr</button>
+              </div>
+            </div>
+
+            <!-- Cursor Shovel Radius -->
+            <div class="wmm-control-panel">
+              <div class="wmm-cp-header">
+                <div class="wmm-cph-info">
+                  <span class="wmm-cp-title">🧹 LOPATA NA KURZORU MYŠI</span>
+                  <span class="wmm-cp-desc">Poloměr tlakové vlny kolem kurzoru, která rozhání a odhrnuje sníh</span>
+                </div>
+                <span class="wmm-val-pill" id="wmmShovelVal">75 px</span>
+              </div>
+              <input type="range" class="wmm-range-slider" id="wmmShovelSlider" min="20" max="220" step="5" value="75">
+            </div>
+
+            <!-- 3D Icicles Toggle -->
+            <div class="wmm-toggle-panel">
+              <div class="wmm-tp-info">
+                <div class="wmm-tp-title">🧊 3D LEDOVÉ KRÁPNÍKY (ICICLES)</div>
+                <div class="wmm-tp-desc">Krystalické visící krápníky na horní hraně oken a karet dashboardu</div>
+              </div>
+              <div class="wmm-tp-action">
+                <span class="wmm-status-badge" id="wmmIciclesBadge">ON</span>
+                <label class="wmm-switch">
+                  <input type="checkbox" id="wmmIciclesToggle" checked>
+                  <span class="wmm-switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Edge Frost Toggle -->
+            <div class="wmm-toggle-panel">
+              <div class="wmm-tp-info">
+                <div class="wmm-tp-title">❄️ KRYSTALICKÁ NÁMRAZA V ROZÍCH (EDGE FROST)</div>
+                <div class="wmm-tp-desc">Mrazivé krystaly ledu podél okrajů obrazovky. Lze je interaktivně seškrabávat kurzorem!</div>
+              </div>
+              <div class="wmm-tp-action">
+                <span class="wmm-status-badge" id="wmmEdgeFrostBadge">ON</span>
+                <label class="wmm-switch">
+                  <input type="checkbox" id="wmmEdgeFrostToggle" checked>
+                  <span class="wmm-switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 3: VÁNOČNÍ DÍLNA & SVĚTLA ================= -->
+        <div class="wmm-tab-content" id="wmmTabDecor">
+          <div class="wmm-controls-section">
+            
+            <!-- String Lights Section -->
+            <div class="wmm-control-panel">
+              <div class="wmm-cp-header">
+                <div class="wmm-cph-info">
+                  <span class="wmm-cp-title">💡 VÁNOČNÍ ŘETĚZ SVĚTÝLEK (FAIRY LIGHTS)</span>
+                  <span class="wmm-cp-desc">Zavěšené pulzující vánoční žárovky s nastavitelnými kotevními body</span>
+                </div>
+                <div class="wmm-tp-action">
+                  <span class="wmm-status-badge" id="wmmLightsStatusBadge">ON</span>
+                  <label class="wmm-switch">
+                    <input type="checkbox" id="wmmLightsMasterToggle" checked>
+                    <span class="wmm-switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="wmm-presets-label">BAREVNÉ PALETY ŽÁROVEK:</div>
+              <div class="wmm-presets-row">
+                <button class="wmm-preset-chip light-style-btn active" data-style="classic">🎄 Klasický vánoční mix</button>
+                <button class="wmm-preset-chip light-style-btn" data-style="cyan">💎 Cyber Cyan Glow</button>
+                <button class="wmm-preset-chip light-style-btn" data-style="amber">🔥 Hřejivý jantar</button>
+                <button class="wmm-preset-chip light-style-btn" data-style="ice">❄️ Ledový arktický diamant</button>
+              </div>
+
+              <div class="wmm-presets-label" style="margin-top: 14px;">ZAVĚŠENÍ ŘETĚZU:</div>
+              <div class="wmm-presets-row">
+                <button class="wmm-preset-chip" id="wmmBtnLightsWide">↔ Roztáhnout přes celou obrazovku</button>
+                <button class="wmm-preset-chip" id="wmmBtnLightsCards">🪟 Pověsit přes karty dashboardu</button>
+              </div>
+            </div>
+
+            <!-- Christmas Presents Spawner -->
+            <div class="wmm-control-panel">
+              <div class="wmm-cp-header">
+                <div class="wmm-cph-info">
+                  <span class="wmm-cp-title">🎁 GENERÁTOR VÁNOČNÍCH DÁRKŮ</span>
+                  <span class="wmm-cp-desc">Přidej na plochu ozdobné dárkové krabice. Drag & Drop na sněhu, škálování [+] a [-]</span>
+                </div>
+              </div>
+              <div class="wmm-presets-row" style="margin-top: 10px;">
+                <button class="wmm-preset-chip gift-chip red" data-gift="red">🎁 + Rubínový dárek</button>
+                <button class="wmm-preset-chip gift-chip green" data-gift="green">🎁 + Smaragdový box</button>
+                <button class="wmm-preset-chip gift-chip cyan" data-gift="cyan">🎁 + Cyber Safír</button>
+                <button class="wmm-preset-chip gift-chip gold" data-gift="gold">🎁 + Zlatý VIP box</button>
+                <button class="wmm-preset-chip clear-gifts" id="wmmBtnClearAllGifts">🗑️ Uklidit všechny dárky</button>
+              </div>
+            </div>
+
+            <!-- Christmas Countdown HUD Toggle -->
+            <div class="wmm-toggle-panel">
+              <div class="wmm-tp-info">
+                <div class="wmm-tp-title">🎄 VÁNOČNÍ ODPOČET NAD HODINAMI</div>
+                <div class="wmm-tp-desc">Živá sváteční pilulka nad dot-matrix hodinami s odpočtem dnů, hodin a minut do Štědrého dne</div>
+              </div>
+              <div class="wmm-tp-action">
+                <span class="wmm-status-badge" id="wmmXmasBadge">ON</span>
+                <label class="wmm-switch">
+                  <input type="checkbox" id="wmmXmasToggle" checked>
+                  <span class="wmm-switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 4: HERNÍ VÝKON & SFX ================= -->
+        <div class="wmm-tab-content" id="wmmTabPerf">
+          <div class="wmm-controls-section">
+            
+            <!-- FPS Free Gaming Mode Hero Card -->
+            <div class="wmm-hero-perf-card">
+              <div class="wmm-hpc-top">
+                <div class="wmm-hpc-title-col">
+                  <span class="wmm-hpc-badge">⚡ NULOVÁ HERNÍ LATENCE</span>
+                  <div class="wmm-hpc-title">FPS FREE (GAMING LOW-POWER MODE)</div>
+                </div>
+                <div class="wmm-tp-action">
+                  <span class="wmm-status-badge ws-fps-badge" id="wmmFpsFreeBadge">OFF</span>
+                  <label class="wmm-switch">
+                    <input type="checkbox" id="wmmFpsFreeToggle">
+                    <span class="wmm-switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="wmm-hpc-desc">
+                Režim určený speciálně pro hraní her (CS2, Rocket League, Forza, Cyberpunk). Vypne náročné GPU stínování (shadowBlur = 0), uzamkne snímkování canvasu na úsporných 30 FPS s dynamickou kompenzací rychlosti pádu částic a sníží frekvenci dotazování na okna.
+              </div>
+            </div>
+
+            <!-- Cyber Sound FX System -->
+            <div class="wmm-control-panel">
+              <div class="wmm-cp-header">
+                <div class="wmm-cph-info">
+                  <span class="wmm-cp-title">🔊 CYBER WINTER SFX ZVUKOVÉ EFEKTY</span>
+                  <span class="wmm-cp-desc">Syntetizované zvukové efekty Web Audio API (křupání ledu, pluh, sněhové koule)</span>
+                </div>
+                <div class="wmm-tp-action">
+                  <span class="wmm-status-badge" id="wmmSfxBadge">ON</span>
+                  <label class="wmm-switch">
+                    <input type="checkbox" id="wmmSfxToggle" checked>
+                    <span class="wmm-switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="wmm-presets-row" style="margin-top: 12px;">
+                <button class="wmm-preset-chip" id="wmmBtnTestSfxChime">🔔 Přehrát ledový zvonivý tón</button>
+                <button class="wmm-preset-chip" id="wmmBtnTestSfxWhoosh">💨 Přehrát vichřici (Whoosh)</button>
+              </div>
+            </div>
+
+            <!-- Master Reset to Defaults -->
+            <div class="wmm-reset-card">
+              <div class="wmm-rc-info">
+                <span class="wmm-rc-title">VÝCHOZÍ NASTAVENÍ</span>
+                <span class="wmm-rc-desc">Obnovit výchozí zimní konfiguraci, pozice světýlek a standardní hustotu sněhu</span>
+              </div>
+              <button class="wmm-btn-reset-defaults" id="wmmBtnResetAll">
+                <span>↺ OBNOVIT VÝCHOZÍ STAV</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 5: REÁLNÉ POČASÍ ================= -->
+        <div class="wmm-tab-content" id="wmmTabWeather">
+          <div class="wmm-controls-section">
+            <!-- DYNAMIC REAL-TIME WEATHER SYSTEM (REÁLNÉ POČASÍ VENKU) -->
+        <div class="ws-weather-card">
+          <div class="ws-weather-header">
+            <div class="wsh-label-group">
+              <span class="ws-label">🌦️ Dynamické počasí (Dle reality venku)</span>
+              <span class="ws-fps-badge" id="wsAutoWeatherBadge">AUTO ON</span>
+            </div>
+            <label class="ws-switch">
+              <input type="checkbox" id="wsAutoWeatherToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Plocha automaticky načítá reálné počasí venku v reálném čase a plynule přizpůsobuje atmosféru (déšť, sněžení, zataženo, polozataženo, slunečno, jasná noc).</div>
+          
+          <!-- Live Weather Status Display -->
+          <div class="ws-live-weather-bar" id="wsLiveWeatherBar">
+            <span class="wsl-icon" id="wslIcon">❄️</span>
+            <span class="wsl-text" id="wslText">Načítám počasí...</span>
+            <span class="wsl-mode-tag" id="wslModeTag">Režim: Zima / Sníh</span>
+          </div>
+
+          <!-- Live Geolocation Bar -->
+          <div class="ws-geo-bar">
+            <div class="ws-geo-info">
+              <span>📍 Poloha:</span>
+              <strong id="wslCoordsText" style="color: #00f0ff;">Automatická (GPS / IP)</strong>
+            </div>
+            <button class="ws-geo-btn" id="btnRequestExactGeo" type="button">
+              <span>🎯 Zaměřit přesnou GPS</span>
+            </button>
+          </div>
+
+          <!-- Manual Weather Modes Selector Chips -->
+          <div class="ws-weather-modes-title">Nebo vyber režim počasí ručně:</div>
+          <div class="ws-weather-grid">
+            <button class="ws-weather-chip active" data-weather-mode="snow">
+              <span class="chip-icon">❄️</span>
+              <span class="chip-name">Sněžení</span>
+            </button>
+            <button class="ws-weather-chip" data-weather-mode="rain">
+              <span class="chip-icon">🌧️</span>
+              <span class="chip-name">Déšť</span>
+            </button>
+            <button class="ws-weather-chip" data-weather-mode="overcast">
+              <span class="chip-icon">☁️</span>
+              <span class="chip-name">Zataženo</span>
+            </button>
+            <button class="ws-weather-chip" data-weather-mode="partlyCloudy">
+              <span class="chip-icon">⛅</span>
+              <span class="chip-name">Polozataženo</span>
+            </button>
+            <button class="ws-weather-chip" data-weather-mode="clearDay">
+              <span class="chip-icon">☀️</span>
+              <span class="chip-name">Světlo / Jasno</span>
+            </button>
+            <button class="ws-weather-chip" data-weather-mode="clearNight">
+              <span class="chip-icon">🌙</span>
+              <span class="chip-name">Jasná noc</span>
+            </button>
+            <button class="ws-weather-chip" data-weather-mode="overcastNight">
+              <span class="chip-icon">☁️🌙</span>
+              <span class="chip-name">Zatažená noc</span>
+            </button>
+          </div>
+          </div>
+        </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Action Bar -->
+      <div class="wmm-footer-bar">
+        <div class="wmm-footer-hint">Tip: Stiskni <kbd>Alt</kbd> + <kbd>W</kbd> nebo klikni na spodní pilulku pro rychlé otevření</div>
+        <button class="wmm-footer-close-btn" id="btnWinterMainMenuBottomClose">Hotovo / Zavřít</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Winter Settings Modal -->
+  <div class="winter-settings-backdrop" id="winterSettingsModal" style="display: none;">
+    <div class="winter-settings-card">
+      <div class="winter-settings-header">
+        <div class="wsh-title-wrap">
+          <span class="wsh-icon">❄️</span>
+          <span class="wsh-title">WINTER SETTINGS</span>
+        </div>
+        <button class="wsh-close-btn" id="btnWinterSettingsClose" title="Close">✕</button>
+      </div>
+      
+      <div class="winter-settings-body">
+        <!-- Snow Intensity Slider -->
+        <div class="ws-setting-row">
+          <div class="ws-label-row">
+            <span class="ws-label">Snowfall Intensity</span>
+            <span class="ws-val" id="wsIntensityVal">210 flakes</span>
+          </div>
+          <input type="range" class="ws-slider" id="wsIntensitySlider" min="50" max="600" step="10" value="210">
+          <div class="ws-subtext">Active snowflake particles on screen</div>
+        </div>
+
+        <!-- Shovel Radius Slider -->
+        <div class="ws-setting-row">
+          <div class="ws-label-row">
+            <span class="ws-label">Shovel Radius (Cursor Shovel)</span>
+            <span class="ws-val" id="wsShovelVal">75 px</span>
+          </div>
+          <input type="range" class="ws-slider" id="wsShovelSlider" min="20" max="220" step="5" value="75">
+          <div class="ws-subtext">Area around mouse cursor that pushes and clears snow</div>
+        </div>
+
+        <!-- FPS Free Low-Power / Gaming Mode Toggle -->
+        <div class="ws-setting-row ws-toggle-row">
+          <div class="ws-label-row">
+            <div class="ws-toggle-label-wrap">
+              <span class="ws-label">⚡ FPS Free (Gaming Mode)</span>
+              <span class="ws-fps-badge" id="wsFpsBadge">OFF</span>
+            </div>
+            <label class="ws-switch">
+              <input type="checkbox" id="wsFpsFreeToggle">
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Disables GPU shadow blurs and limits canvas rendering to 30 FPS for zero gaming impact</div>
+        </div>
+
+        <!-- 3D Icicles (Krápníky) Toggle -->
+        <div class="ws-setting-row ws-toggle-row">
+          <div class="ws-label-row">
+            <div class="ws-toggle-label-wrap">
+              <span class="ws-label">🧊 3D Icicles (Krápníky)</span>
+              <span class="ws-fps-badge" id="wsIciclesBadge">ON</span>
+            </div>
+            <label class="ws-switch">
+              <input type="checkbox" id="wsIciclesToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Toggle 3D crystalline hanging icicles on open application windows and desktop cards</div>
+        </div>
+
+        <!-- Edge Frost (Námraza v rozích) Toggle -->
+        <div class="ws-setting-row ws-toggle-row">
+          <div class="ws-label-row">
+            <div class="ws-toggle-label-wrap">
+              <span class="ws-label">❄️ Edge Frost (Námraza v rozích)</span>
+              <span class="ws-fps-badge" id="wsEdgeFrostBadge">ON</span>
+            </div>
+            <label class="ws-switch">
+              <input type="checkbox" id="wsEdgeFrostToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Delicate ice frost along screen corners and edges. Scratch and wipe it off with your cursor!</div>
+        </div>
+
+        <!-- Christmas Countdown Toggle -->
+        <div class="ws-setting-row ws-toggle-row">
+          <div class="ws-label-row">
+            <div class="ws-toggle-label-wrap">
+              <span class="ws-label">🎄 Christmas Countdown</span>
+              <span class="ws-fps-badge" id="wsXmasBadge">ON</span>
+            </div>
+            <label class="ws-switch">
+              <input type="checkbox" id="wsXmasToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Live countdown to December 24 displayed right above the clock</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Christmas Decorations & Workshop Modal -->
+  <div class="winter-settings-backdrop" id="christmasDecorModal" style="display: none;">
+    <div class="winter-settings-card christmas-card">
+      <div class="winter-settings-header">
+        <div class="wsh-title-wrap">
+          <span class="wsh-icon">🎄</span>
+          <span class="wsh-title">HOLIDAY WORKSHOP & DECOR</span>
+        </div>
+        <button class="wsh-close-btn" id="btnChristmasDecorClose" title="Close">✕</button>
+      </div>
+
+      <div class="winter-settings-body">
+        <!-- Fairy Lights Section -->
+        <div class="xmas-section">
+          <div class="xmas-sec-header">
+            <span class="xmas-sec-title">✨ FAIRY STRING LIGHTS (SVĚTÝLKA)</span>
+            <label class="ws-switch">
+              <input type="checkbox" id="xmasLightsToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Drag the golden star handles ⭐ on screen to stretch and shape lights across your desktop!</div>
+          <div class="xmas-btn-row">
+            <button class="xmas-chip-btn" id="btnResetLightsWide">↔ Stretch Across Screen</button>
+            <button class="xmas-chip-btn" id="btnResetLightsCards">🪟 Hang Over Cards</button>
+          </div>
+        </div>
+
+        <!-- Gifts Section -->
+        <div class="xmas-section">
+          <div class="xmas-sec-header">
+            <span class="xmas-sec-title">🎁 CHRISTMAS GIFTS (DÁRKY)</span>
+          </div>
+          <div class="ws-subtext">Place wrapped presents on desktop or snow. Drag to move, use [+] and [-] to resize!</div>
+          <div class="xmas-btn-row">
+            <button class="xmas-chip-btn gift-btn" data-gift-type="red">🎁 + Red Classic</button>
+            <button class="xmas-chip-btn gift-btn" data-gift-type="green">🎁 + Emerald Box</button>
+            <button class="xmas-chip-btn gift-btn" data-gift-type="cyan">🎁 + Cyber Sapphire</button>
+            <button class="xmas-chip-btn gift-btn" id="btnClearGifts">🗑️ Clear All</button>
+          </div>
+        </div>
+
+        <!-- Snow Plow Truck Section -->
+        <div class="xmas-section">
+          <div class="xmas-sec-header">
+            <span class="xmas-sec-title">🚜 SNOW PLOW TRUCK (ODHRNOVAČ SNĚHU)</span>
+          </div>
+          <div class="ws-subtext">Dispatches a heavy snow plow vehicle to drive across the bottom of the screen and clear all ground snow!</div>
+          <button class="xmas-plow-cta-btn" id="btnDispatchSnowPlow">
+            <span class="plow-icon">🚜</span>
+            <span>VYJET S ODHRNOVAČEM SNĚHU (PLOW ALL SNOW)</span>
+          </button>
+        </div>
+
+        <!-- Christmas Countdown Option in Modal -->
+        <div class="xmas-section">
+          <div class="xmas-sec-header">
+            <span class="xmas-sec-title">⏰ CHRISTMAS COUNTDOWN</span>
+            <label class="ws-switch">
+              <input type="checkbox" id="xmasCountdownModalToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Shows live countdown to December 24 slightly above the clock</div>
+        </div>
+
+        <!-- 3D Icicles Option in Christmas Modal -->
+        <div class="xmas-section">
+          <div class="xmas-sec-header">
+            <span class="xmas-sec-title">🧊 3D ICICLES (KRÁPNÍKY)</span>
+            <label class="ws-switch">
+              <input type="checkbox" id="xmasIciclesModalToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Toggle natural crystalline icicles on open application windows and desktop cards</div>
+        </div>
+
+        <!-- Edge Frost (Námraza) Option in Christmas Modal -->
+        <div class="xmas-section">
+          <div class="xmas-sec-header">
+            <span class="xmas-sec-title">❄️ EDGE FROST (NÁMRAZA)</span>
+            <label class="ws-switch">
+              <input type="checkbox" id="xmasEdgeFrostToggle" checked>
+              <span class="ws-switch-slider"></span>
+            </label>
+          </div>
+          <div class="ws-subtext">Delicate ice frost along screen corners and edges that can be scratched off</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Christmas Fairy Lights Interactive Layer -->
+  <div class="christmas-lights-layer" id="christmasLightsLayer">
+    <svg id="christmasLightsSvg" class="christmas-lights-svg">
+      <path id="xmasLightCordPath" class="xmas-cord" d="M 0,0" />
+      <g id="xmasLightBulbsGroup"></g>
+    </svg>
+    <div class="xmas-light-handle" id="xmasLightHandleLeft" title="Drag to stretch lights">⭐</div>
+    <div class="xmas-light-handle" id="xmasLightHandleRight" title="Drag to stretch lights">⭐</div>
+  </div>
+
+  <!-- Christmas Gifts Desktop Layer -->
+  <div class="christmas-gifts-layer" id="christmasGiftsLayer"></div>
+
+  <!-- Animated Snow Plow Vehicle (Drives across bottom when summoned) -->
+  <div class="snow-plow-vehicle" id="snowPlowVehicle" style="display: none;">
+    <div class="plow-body">
+      <div class="plow-beacon"></div>
+      <div class="plow-cab">
+        <div class="plow-window"></div>
+      </div>
+      <div class="plow-chassis">
+        <div class="plow-wheel left"></div>
+        <div class="plow-wheel right"></div>
+      </div>
+      <div class="plow-blade">
+        <div class="blade-hazard-stripes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mega Fancy Winter Main Menu Trigger (Permanently hidden per user request) -->
+  <div class="winter-main-menu-trigger" id="btnOpenWinterMainMenu" style="display: none !important;" title="Otevřít Zimní Hlavní Menu (Alt + W)">
+    <div class="wmt-snow-glow"></div>
+    <div class="wmt-icon-spin">❄️</div>
+    <div class="wmt-text-col">
+      <span class="wmt-title">ZIMNÍ HLAVNÍ MENU</span>
+      <span class="wmt-subtitle" id="wmtSubStatus">🎄 29 DNÍ DO VÁNOC</span>
+    </div>
+    <div class="wmt-pill-badge" id="wmtBadge">FANCY ❄️</div>
+  </div>
+
+  <!-- Far-right Festive Snow Trigger (Permanently hidden per user request, opens on far-right snow click) -->
+  <div class="snow-decor-trigger" id="btnOpenChristmasDecor" style="display: none !important;" title="Christmas Decorations & Snow Tools (Click to open)">
+    <span class="sdt-tree">🎄</span>
+    <span class="sdt-label">XMAS DECOR</span>
+  </div>
+
+  <!-- Subtle ambient glow layers -->
+  <div class="ambient-glow center-purple"></div>
+  <div class="ambient-glow spotify-green"></div>
+  <div class="ambient-glow clock-cyan"></div>
+
+  <!-- Discrete system utility bar (top-right) -->
+  <header class="system-bar">
+    <div class="system-pills">
+      <button class="sys-btn" id="btnOpenWinterSettings" title="Snow & FPS Settings">
+        <span style="font-size: 13px;">❄️</span>
+        <span id="winterSettingsLabel">Settings</span>
+      </button>
+      <button class="sys-btn" id="btnToggleIcons" title="Toggle Desktop Icons (Click to hide/show)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="iconToggleGlyph" class="icon-toggle-glyph">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Icons</span>
+        <span class="winter-badge" id="winterBadge" style="display: none;">❄</span>
+      </button>
+      <button class="sys-btn" id="btnWallpaper" title="Change Wallpaper">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>Wallpaper</span>
+      </button>
+      <button class="sys-btn" id="btnToggleSfx" title="Cyber SFX Audio (On / Off)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sfxIconSvg">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path id="sfxWavesPath" d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span id="sfxLabel">SFX</span>
+      </button>
+      <button class="sys-btn" id="btnMinimize" title="Minimize">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+      <button class="sys-btn btn-close" id="btnClose" title="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main desktop layout stage holding the 4 switchable views -->
+  <main class="desktop-stage">
+
+    <!-- ====================================================================
+         SCREEN 1: HOME (Default Starting Screen)
+         ==================================================================== -->
+    <section class="screen-view active" id="viewHome">
+      
+      <!-- LEFT STACK: Volume + Spotify Queue & Turntable -->
+      <div class="home-left-col">
+        
+        <!-- Volume Card -->
+        <article class="glass-card vol-card" id="homeVolCard" title="Volume (Scroll wheel / Click)">
+          <div class="vol-header">
+            <span class="vol-title">VOLUME</span>
+            <span class="vol-percent" id="homeVolText">70%</span>
+          </div>
+          <div class="vol-bar-control">
+            <button class="vol-btn" id="btnHomeVolDown" title="Decrease Volume">−</button>
+            <div class="vol-dots-row" id="homeVolDots">
+              <!-- 10 dots generated by JS -->
+            </div>
+            <button class="vol-btn" id="btnHomeVolUp" title="Increase Volume">+</button>
+          </div>
+        </article>
+
+        <!-- Spotify Card -->
+        <article class="glass-card spotify-full-card" id="homeSpotifyCard">
+          <div class="sp-header">
+            <svg class="sp-logo" viewBox="0 0 24 24" width="22" height="22" fill="#1db954">
+              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+            </svg>
+            <span class="sp-title">SPOTIFY</span>
+          </div>
+
+          <div class="sp-queue-section">
+            <div class="sp-queue-heading">UP NEXT</div>
+            <div class="sp-queue-items" id="homeQueueList">
+              <!-- Dynamically populated from Spotify queue -->
+            </div>
+          </div>
+
+          <!-- Circular Glowing Turntable Cover -->
+          <div class="sp-turntable-container" id="btnHomeTurntableWrap" title="Click to Play / Pause">
+            <div class="sp-turntable-disc" id="homeTurntableDisc">
+              <img class="sp-disc-img" id="homeDiscImg" src="assets/ost/midnight_city.jpg" alt="Cover" />
+              <div class="sp-disc-overlay">
+                <div class="sp-disc-artist" id="homeDiscArtist">M83.</div>
+                <div class="sp-disc-title" id="homeDiscTitle">Midnight City</div>
+              </div>
+              <div class="sp-disc-play-indicator" id="discPlayIndicator">
+                <svg class="sp-indicator-icon" id="discPlayIcon" viewBox="0 0 24 24" width="30" height="30" fill="#ffffff">
+                  <polygon points="6 4 19 12 6 20 6 4"></polygon>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrated Playback Controls (Skip / Play-Pause / Prev) -->
+          <div class="sp-playback-controls">
+            <button class="sp-ctrl-btn" id="btnSpPrev" title="Previous Track (⏮)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+              </svg>
+            </button>
+
+            <button class="sp-ctrl-btn sp-ctrl-play" id="btnSpPlay" title="Play / Pause (⏯)">
+              <svg id="spPlayIconSvg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path id="spPlayPath" d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+
+            <button class="sp-ctrl-btn" id="btnSpNext" title="Next Track (⏭)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Mini OLED Frequency Spectrum Visualizer -->
+          <div class="sp-mini-visualizer" id="spMiniVisualizer" title="Audio Spectrum Visualizer">
+            <!-- 20 dynamic frequency bars generated by JS -->
+          </div>
+
+          <!-- Bottom Track Caption -->
+          <div class="sp-track-caption">
+            <div class="sp-caption-title" id="homeTrackName">Midnight City</div>
+            <div class="sp-caption-artist" id="homeArtistName">M83</div>
+            <div class="sp-caption-footer">
+              <span class="sp-mini-badge">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="#1db954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+              </span>
+              <span class="sp-caption-sub" id="homeSpStatusText">Playing on PC</span>
+              <span class="sp-caption-time" id="homeTrackTime">1:24 / 4:03</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- CENTER SECTION: Dot-Matrix Clock & Active Download Card -->
+      <div class="home-center-col">
+        <!-- Christmas Countdown Badge (kousek nad hodinama) -->
+        <div class="christmas-countdown-badge" id="christmasCountdownBadge">
+          <span class="xmas-badge-sparkle">✨</span>
+          <span class="xmas-badge-tree">🎄</span>
+          <span class="xmas-badge-text" id="xmasCountdownText">COUNTING DOWN TO DEC 24...</span>
+        </div>
+
+        <div class="clock-display-row" id="clockRowWrap">
+          <div class="winter-dot-snowflake left" id="winterSnowflakeLeft"></div>
+          <div class="clock-display" id="homeDotClock">
+            <!-- Dot matrix clock digits -->
+          </div>
+          <div class="winter-dot-snowflake right reverse" id="winterSnowflakeRight"></div>
+        </div>
+        <div class="date-display" id="homeDateText">
+          TUESDAY, NOVEMBER 24
+        </div>
+
+        <!-- Card: ACTIVE DOWNLOAD (Displays when downloading) -->
+        <article class="glass-card active-dl-card" id="btnCardGoDownloads" style="display: none;" title="Click to open Downloads">
+          <div class="active-dl-header" id="homeDlHeader">LIBRARY STATUS</div>
+          <div class="active-dl-body">
+            <div class="active-dl-thumb dl-idle-thumb" id="homeDlThumb">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="#4ef0a3">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+              </svg>
+            </div>
+            <div class="active-dl-info">
+              <div class="active-dl-title" id="homeDlTitle">All games installed</div>
+              <div class="active-dl-subtitle" id="homeDlSubtitle">No active downloads • Library up to date</div>
+              <div class="active-dl-track" id="homeDlTrack" style="display: none;">
+                <div class="active-dl-fill" id="homeDlFill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="active-dl-pct" id="homeDlPct" style="display: none;">0 %</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- RIGHT SECTION: DESKTOP STYLE -->
+      <div class="home-right-col">
+        <article class="glass-card branch-menu-card">
+          <div class="branch-menu-title">DESKTOP STYLE</div>
+          <div class="branch-buttons">
+            
+            <!-- Button 1: DOWNLOADS -->
+            <button class="branch-nav-btn" data-target="downloads" id="navBtnDownloads" title="Open Downloads Screen">
+              <div class="branch-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </div>
+              <span class="branch-text">DOWNLOADS</span>
+            </button>
+
+            <!-- Button 2: STEAM -->
+            <button class="branch-nav-btn" data-target="steam" id="navBtnSteam" title="Open Steam Games Hub">
+              <div class="branch-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H9v2H7v-2H5v-2h2V9h2v2h2v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                </svg>
+              </div>
+              <span class="branch-text">STEAM</span>
+            </button>
+
+            <!-- Button 3: WINTER & FPS SETTINGS -->
+            <button class="branch-nav-btn" data-target="winterSettings" id="navBtnWinterSettings" title="Open Winter & FPS Settings">
+              <div class="branch-icon-box">
+                <span style="font-size: 20px;">❄️</span>
+              </div>
+              <span class="branch-text">SETTINGS</span>
+            </button>
+
+          </div>
+        </article>
+      </div>
+
+    </section>
+
+
+    <!-- ====================================================================
+         SCREEN 2: STEAM (Games Hub)
+         ==================================================================== -->
+    <section class="screen-view" id="viewSteam">
+      
+      <!-- Back to Home Button -->
+      <button class="back-pill-btn" data-back="home" title="Back to Desktop (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <!-- Top LED Dot Matrix Banner: "Steam" in Amber Dots -->
+      <div class="branch-banner-row">
+        <div class="dot-text-banner dot-banner-amber" id="bannerSteam"></div>
+      </div>
+
+      <!-- Center 3D Coverflow Games Carousel -->
+      <div class="steam-coverflow-wrapper">
+        <button class="cf-nav-btn" id="cfPrev" title="Previous Game">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+
+        <div class="cf-track" id="cfTrack">
+          <!-- Game cards populated via JS (DOOM, Rocket League, Cyberpunk 2077, CS2, GTA V, Witcher 3) -->
+        </div>
+
+        <button class="cf-nav-btn" id="cfNext" title="Next Game">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <!-- Bottom Row: Gaming Soundtracks (Left) + Dot Clock (Right) -->
+      <div class="steam-bottom-split">
+        
+        <!-- Left: Gaming Alba -->
+        <div class="gaming-ost-container">
+          <div class="ost-discs-stack">
+            <div class="ost-disc-row" data-game="doom" title="Play DOOM Soundtrack">
+              <div class="ost-disc-circle ost-doom">
+                <img src="assets/ost/doom_ost.jpg" alt="DOOM" onerror="this.src='assets/games/doom.jpg'" />
+                <span class="ost-play-icon">▶</span>
+              </div>
+              <span class="ost-disc-name">DOOM OST</span>
+            </div>
+            <div class="ost-disc-row" data-game="cyberpunk" title="Play Cyberpunk 2077 Soundtrack">
+              <div class="ost-disc-circle ost-cp">
+                <img src="assets/ost/cyberpunk_ost.jpg" alt="Cyberpunk" onerror="this.src='assets/games/cyberpunk.jpg'" />
+                <span class="ost-play-icon">▶</span>
+              </div>
+              <span class="ost-disc-name">Cyberpunk</span>
+            </div>
+            <div class="ost-disc-row" data-game="minecraft" title="Play Minecraft Soundtrack">
+              <div class="ost-disc-circle ost-mc">
+                <img src="assets/ost/minecraft_ost.jpg" alt="Minecraft" onerror="this.src='assets/games/minecraft.jpg'" />
+                <span class="ost-play-icon">▶</span>
+              </div>
+              <span class="ost-disc-name">Minecraft</span>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Right: Dot-Matrix Clock in Amber -->
+        <div class="steam-clock-container">
+          <div class="dot-clock-steam" id="steamDotClock">
+            <!-- Rendered in amber LED dots -->
+          </div>
+          <div class="steam-clock-caption">TIME</div>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ====================================================================
+         SCREEN 3: DOWNLOADS (Steam DotClock HUD)
+         ==================================================================== -->
+    <section class="screen-view view-downloads" id="viewDownloads">
+      
+      <!-- Back to Home Button -->
+      <button class="back-pill-btn" data-back="home" title="Back to Desktop (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <!-- Top LED Dot Matrix Banner: "Downloads" in Cyan Dots -->
+      <div class="branch-banner-row">
+        <div class="dot-text-banner dot-banner-cyan" id="bannerDownloads"></div>
+      </div>
+
+      <!-- LED Dot Matrix Download Progress Bar -->
+      <div class="dl-led-bar-wrapper">
+        <div class="dl-led-dots-line" id="dlLedDotsRow">
+          <!-- 36 LED dots with active glow -->
+        </div>
+        <div class="dl-led-info-row">
+          <span class="dl-led-meta-title">DOWNLOAD PROGRESS</span>
+          <div class="dl-led-stats">
+            <span class="dl-led-pct" id="dlFullPct">75 %</span>
+            <span class="dl-led-speed" id="dlFullSpeed">84.2 MB/s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle 3-Card Row: Remaining Time | Clock | ETA -->
+      <div class="dl-three-cards-row">
+        
+        <!-- Left: Remaining Time -->
+        <article class="glass-card dl-stat-box">
+          <div class="dl-box-label">TIME REMAINING</div>
+          <div class="dl-box-main" id="dlRemainTime">14m 23s</div>
+        </article>
+
+        <!-- Center: Dot Clock -->
+        <div class="dl-center-clock-wrap">
+          <div class="dot-clock-cyan" id="dlDotClock"></div>
+          <div class="dl-clock-sublabel">TIME</div>
+        </div>
+
+        <!-- Right: Estimated Completion -->
+        <article class="glass-card dl-stat-box">
+          <div class="dl-box-label">ESTIMATED COMPLETION</div>
+          <div class="dl-box-main" id="dlEtaClock">17:43</div>
+          <div class="dl-box-sub" id="dlEtaSub">in 14 min</div>
+        </article>
+
+      </div>
+
+      <!-- Bottom: Steam Library Uninstalled / Queue Carousel -->
+      <div class="dl-library-carousel-section">
+        <button class="dl-carousel-btn" id="dlLibPrev" title="Previous">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+
+        <div class="dl-discs-carousel" id="dlDiscsCarousel">
+          <!-- Horizontal line of game discs -->
+        </div>
+
+        <button class="dl-carousel-btn" id="dlLibNext" title="Next">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+
+
+    </section>
+
+  </main>
+
+  <!-- Interactive Volume Toast Badge -->
+  <div class="volume-badge" id="volumeBadge">🔊 70%</div>
+
+  <!-- ====================================================================
+       WALLPAPER SELECTION MODAL (Wallpaper & Custom Images)
+       ==================================================================== -->
+  <div class="wallpaper-modal-backdrop" id="wallpaperModalBackdrop" style="display: none;">
+    <div class="wallpaper-modal-card" id="wallpaperModalCard">
+      
+      <!-- Modal Header -->
+      <div class="wp-modal-header">
+        <div class="wp-header-title-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ef0a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <div class="wp-title-text-wrap">
+            <span class="wp-title-main">WALLPAPER SETTINGS</span>
+            <span class="wp-title-sub">Select a preset or upload any custom image from your PC</span>
+          </div>
+        </div>
+        <button class="wp-close-btn" id="btnCloseWallpaperModal" title="Close menu (Esc)">✕</button>
+      </div>
+
+      <!-- Upload Drop Zone -->
+      <div class="wp-upload-zone" id="wpDropZone">
+        <input type="file" id="wpFileInput" accept="image/png, image/jpeg, image/jpg, image/webp, image/bmp" style="display: none;">
+        <div class="wp-upload-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ef0a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div class="wp-upload-details">
+          <div class="wp-upload-prompt">Drag and drop any wallpaper or image here</div>
+          <div class="wp-upload-hint">Supports PNG, JPG, WebP files from your PC</div>
+        </div>
+        <button class="wp-browse-action-btn" id="btnBrowseWallpaper" type="button">
+          📁 Browse Files
+        </button>
+      </div>
+
+      <!-- Wallpaper Gallery Grid -->
+      <div class="wp-gallery-section">
+        <div class="wp-section-heading">WALLPAPER PRESETS & CUSTOM IMAGES</div>
+        <div class="wp-tiles-grid" id="wpTilesGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="wp-modal-footer">
+        <div class="wp-status-info" id="wpStatusMessage">Click any wallpaper to apply it instantly.</div>
+        <div class="wp-footer-actions">
+          <button class="wp-reset-btn" id="btnResetWallpaper" title="Restore default OLED clean style">
+            Default Style
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       FIRST-RUN LANGUAGE SETUP MODAL
+       ==================================================================== -->
+  <div id="languageSetupModal" style="display:none; position:fixed; inset:0; z-index:20000; background:rgba(6, 9, 15, 0.86); backdrop-filter:blur(18px); align-items:center; justify-content:center;">
+    <div style="width:460px; max-width:92vw; background:rgba(14, 19, 30, 0.94); border:1px solid rgba(0, 215, 255, 0.35); border-radius:22px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,0.65), 0 0 32px rgba(0,215,255,0.12); text-align:center; color:#e6f4ff; font-family:inherit;">
+      <div style="font-size:12px; letter-spacing:2px; color:#5ce1ff; font-weight:700; margin-bottom:8px;">FIRST-RUN SETUP</div>
+      <h2 style="margin:0 0 8px 0; font-size:22px; font-weight:700; color:#ffffff;">Vyber jazyk / Choose Language</h2>
+      <p style="margin:0 0 22px 0; font-size:13px; color:#8fa8c8;">Toto nastavení se zobrazí jen při prvním spuštění aplikace.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <button id="btnSelectLangCs" type="button" style="cursor:pointer; background:rgba(24, 34, 54, 0.85); border:1px solid rgba(0, 215, 255, 0.35); border-radius:16px; padding:18px 14px; color:#ffffff; transition:all 0.2s;">
+          <div style="font-size:28px; margin-bottom:6px;">🇨🇿</div>
+          <div style="font-size:15px; font-weight:700;">Čeština</div>
+          <div style="font-size:11px; color:#8fa8c8; margin-top:4px;">České rozhraní</div>
+        </button>
+        <button id="btnSelectLangEn" type="button" style="cursor:pointer; background:rgba(24, 34, 54, 0.85); border:1px solid rgba(0, 215, 255, 0.35); border-radius:16px; padding:18px 14px; color:#ffffff; transition:all 0.2s;">
+          <div style="font-size:28px; margin-bottom:6px;">🇬🇧</div>
+          <div style="font-size:15px; font-weight:700;">English</div>
+          <div style="font-size:11px; color:#8fa8c8; margin-top:4px;">English interface</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
