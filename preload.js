@@ -48,5 +48,6 @@ contextBridge.exposeInMainWorld('api', {
   setFocusAllowedApps: (apps) => ipcRenderer.send('focus-set-allowed', apps),
   onFocusState: (callback) => ipcRenderer.on('focus-state-update', (_event, data) => callback(data)),
   onFocusBlockedNotice: (callback) => ipcRenderer.on('focus-blocked-notice', (_event, appName) => callback(appName)),
-  setFocusPillExpanded: (expanded) => ipcRenderer.send('focus-pill-expanded', expanded)
+  setFocusPillExpanded: (expanded) => ipcRenderer.send('focus-pill-expanded', expanded),
+  focusDesktopInput: () => ipcRenderer.send('focus-desktop-input')
 });

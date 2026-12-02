@@ -7454,6 +7454,16 @@ function initFocusMode() {
 
   [inputH, inputM, inputS].forEach(inp => {
     if (!inp) return;
+    inp.addEventListener('mousedown', () => {
+      if (window.isFocusModeActive) return;
+      if (window.api && window.api.focusDesktopInput) {
+        window.api.focusDesktopInput();
+      }
+      setTimeout(() => {
+        inp.focus();
+        inp.select();
+      }, 35);
+    });
     inp.addEventListener('focus', () => {
       if (!window.isFocusModeActive) inp.select();
     });

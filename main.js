@@ -1551,6 +1551,21 @@ ipcMain.handle('close-app', async () => {
   return { success: true };
 });
 
+ipcMain.on('focus-desktop-input', () => {
+  if (!mainWindow || mainWindow.isDestroyed() || !windowHwnd) return;
+  const focusExe = path.join(__dirname, 'DesktopFocus.exe');
+  if (fs.existsSync(focusExe)) {
+    execFile(focusExe, [windowHwnd], () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.focus();
+      }
+    });
+  } else {
+    mainWindow.focus();
+    mainWindow.webContents.focus();
+  }
+});
+
 // ============================================================================
 // FOCUS MODE: Game/App Blocker, CapCut Auto-Launcher & Floating Top Pill
 // ============================================================================
