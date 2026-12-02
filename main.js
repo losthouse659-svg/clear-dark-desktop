@@ -1654,45 +1654,28 @@ function closeFocusPill() {
   }
 }
 
-function launchCapCut() {
+function launchClipchamp() {
   try {
-    const localApp = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
-    const candidates = [
-      path.join(localApp, 'CapCut', 'Apps', 'CapCut.exe'),
-      path.join(localApp, 'CapCut', 'CapCut.exe'),
-      'C:\\Program Files\\CapCut\\CapCut.exe',
-      'C:\\Program Files (x86)\\CapCut\\CapCut.exe'
-    ];
-    for (const exe of candidates) {
-      if (fs.existsSync(exe)) {
-        exec(`start "" "${exe}"`);
-        log(`[Focus Mode] Launched CapCut from ${exe}`);
-        return;
-      }
-    }
-    // Search Start Menu / AppData or launch via CapCut protocol / Comet fallback
     const psCmd = `
-      $exe = Get-ChildItem "$env:LOCALAPPDATA\\CapCut" -Filter "CapCut.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName;
-      if ($exe) { Start-Process $exe; exit 0 }
-      $app = Get-StartApps | Where-Object { $_.Name -like '*CapCut*' } | Select-Object -First 1;
+      $app = Get-StartApps | Where-Object { $_.Name -like '*Clipchamp*' } | Select-Object -First 1;
       if ($app) { Start-Process ("shell:AppsFolder\\" + $app.AppID); exit 0 }
       exit 1
     `;
     execFile('powershell', ['-NoProfile', '-Command', psCmd], { windowsHide: true }, (err) => {
       if (err) {
-        log('[Focus Mode] CapCut executable not installed locally, opening CapCut Web in Comet...');
+        log('[Focus Mode] Clipchamp UWP not found, opening Clipchamp Web in Comet...');
         const cometPath = 'C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe';
         if (fs.existsSync(cometPath)) {
-          exec(`start "" "${cometPath}" "https://www.capcut.com/editor"`);
+          exec(`start "" "${cometPath}" "https://app.clipchamp.com/"`);
         } else {
-          exec('start "" "https://www.capcut.com/editor"');
+          exec('start "" "https://app.clipchamp.com/"');
         }
       } else {
-        log('[Focus Mode] Launched CapCut via PowerShell search/StartApps');
+        log('[Focus Mode] Launched Clipchamp via StartApps');
       }
     });
   } catch (e) {
-    log('[Focus Mode] CapCut launch error: ' + e.message);
+    log('[Focus Mode] Clipchamp launch error: ' + e.message);
   }
 }
 
@@ -1749,7 +1732,7 @@ ipcMain.handle('focus-start', async (_event, opts = {}) => {
 
   createOrShowFocusPill();
   broadcastFocusState();
-  launchCapCut();
+  launchClipchamp();
   runFocusProcessBlocker();
 
   focusTimerInterval = setInterval(() => {
