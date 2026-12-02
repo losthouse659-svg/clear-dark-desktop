@@ -887,6 +887,10 @@
         <div class="date-display" id="homeDateText">
           TUESDAY, NOVEMBER 24
         </div>
+        <div class="home-focus-badge" id="homeFocusBadge" style="display: none;">
+          <span class="hfb-dot"></span>
+          <span id="homeFocusBadgeText">FOCUS LOCK • 00:00:00</span>
+        </div>
 
         <!-- Card: ACTIVE DOWNLOAD (Displays when downloading) -->
         <article class="glass-card active-dl-card" id="btnCardGoDownloads" style="display: none;" title="Click to open Downloads">
@@ -937,12 +941,15 @@
               <span class="branch-text">STEAM</span>
             </button>
 
-            <!-- Button 3: WINTER & FPS SETTINGS -->
-            <button class="branch-nav-btn" data-target="winterSettings" id="navBtnWinterSettings" title="Open Winter & FPS Settings">
-              <div class="branch-icon-box">
-                <span style="font-size: 20px;">❄️</span>
+            <!-- Button 3: FOCUS MODE -->
+            <button class="branch-nav-btn" data-target="focus" id="navBtnFocus" title="Open Focus Mode Lock">
+              <div class="branch-icon-box branch-icon-focus">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
               </div>
-              <span class="branch-text">SETTINGS</span>
+              <span class="branch-text">FOCUS MODE</span>
             </button>
 
           </div>
@@ -1104,6 +1111,98 @@
 
 
 
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 4: FOCUS MODE (Cyber-Zen Lock & App Blocker)
+         ==================================================================== -->
+    <section class="screen-view view-focus" id="viewFocus">
+      <button class="back-pill-btn" data-back="home" title="Back to Desktop (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <div class="branch-banner-row">
+        <div class="dot-text-banner dot-banner-focus" id="bannerFocus"></div>
+      </div>
+
+      <div class="focus-hub-grid">
+        <!-- Left: Circular Cyber-Zen Countdown Ring -->
+        <article class="glass-card focus-ring-card">
+          <div class="focus-ring-wrap">
+            <svg class="focus-ring-svg" viewBox="0 0 240 240">
+              <defs>
+                <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00f0ff" />
+                  <stop offset="50%" stop-color="#8b5cf6" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+              </defs>
+              <circle class="focus-ring-bg" cx="120" cy="120" r="102"></circle>
+              <circle class="focus-ring-progress" id="focusRingCircle" cx="120" cy="120" r="102"></circle>
+            </svg>
+            <div class="focus-ring-center">
+              <div class="focus-status-pill" id="focusHubStatusPill">READY TO LOCK</div>
+              <div class="focus-countdown-text" id="focusCountdownDisplay">00:25:00</div>
+              <div class="focus-breakdown-text" id="focusBreakdownDisplay">0h 25m 0s</div>
+            </div>
+          </div>
+
+          <button class="focus-lock-cta" id="btnFocusToggleLock" type="button">
+            <span class="focus-cta-icon" id="focusCtaIcon">🔒</span>
+            <span id="focusCtaText">LOCK &amp; START FOCUS</span>
+          </button>
+        </article>
+
+        <!-- Right: Time Config, Mini Pill Option & Blocker Rules -->
+        <article class="glass-card focus-config-card">
+          <div class="focus-section-title">NASTAVENÍ DÉLKY SOUSTŘEDĚNÍ</div>
+          <div class="focus-presets-row">
+            <button class="focus-preset-btn" data-sec="900">15 min</button>
+            <button class="focus-preset-btn active" data-sec="1500">25 min</button>
+            <button class="focus-preset-btn" data-sec="2700">45 min</button>
+            <button class="focus-preset-btn" data-sec="3600">1 hodina</button>
+            <button class="focus-preset-btn" data-sec="7200">2 hodiny</button>
+          </div>
+
+          <div class="focus-hms-inputs">
+            <div class="focus-hms-box">
+              <label for="focusInputHours">HODINY</label>
+              <input type="number" id="focusInputHours" min="0" max="12" value="0" />
+            </div>
+            <div class="focus-hms-sep">:</div>
+            <div class="focus-hms-box">
+              <label for="focusInputMinutes">MINUTY</label>
+              <input type="number" id="focusInputMinutes" min="0" max="59" value="25" />
+            </div>
+            <div class="focus-hms-sep">:</div>
+            <div class="focus-hms-box">
+              <label for="focusInputSeconds">SEKUNDY</label>
+              <input type="number" id="focusInputSeconds" min="0" max="59" value="0" />
+            </div>
+          </div>
+
+          <div class="focus-toggle-card">
+            <div class="focus-toggle-info">
+              <div class="focus-toggle-title">Promítat odpočet v mini okně pořád</div>
+              <div class="focus-toggle-sub">Vypnuto = v horním černém mini okně se čas ukáže až po rozkliknutí</div>
+            </div>
+            <label class="ws-switch">
+              <input type="checkbox" id="focusAlwaysShowToggle" />
+              <span class="ws-slider"></span>
+            </label>
+          </div>
+
+          <div class="focus-rules-box">
+            <div class="focus-rule allow">✅ <strong>Povoleno:</strong> Comet &amp; CapCut (otevře se automaticky při startu)</div>
+            <div class="focus-rule block">🚫 <strong>Blokováno:</strong> Všechny hry (Steam, CS2, Forza, Rocket League, Epic…) &amp; ostatní prohlížeče / Discord</div>
+            <div class="focus-rule style">✨ <strong>Desktop Styl:</strong> Aktivuje Focus Cyber-Zen motiv a horní plovoucí okénko</div>
+          </div>
+        </article>
+      </div>
     </section>
 
   </main>

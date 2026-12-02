@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
   listenToSystemMedia();
   initWinterMode();
   initLanguageSetup();
+  initFocusMode();
   initCyberSFX();
   initAudioVisualizer();
 });
@@ -222,6 +223,10 @@ function initLanguageSetup() {
 // 1. Multi-Mode Navigation
 // ==========================================================================
 function switchMode(targetMode) {
+  if (window.isFocusModeActive && (targetMode === 'steam' || targetMode === 'downloads')) {
+    if (window.sfx && typeof window.sfx.playError === 'function') window.sfx.playError();
+    return;
+  }
   if (targetMode !== currentMode && window.sfx) {
     window.sfx.playWhoosh();
   }
@@ -229,7 +234,8 @@ function switchMode(targetMode) {
   const views = {
     home: document.getElementById('viewHome'),
     steam: document.getElementById('viewSteam'),
-    downloads: document.getElementById('viewDownloads')
+    downloads: document.getElementById('viewDownloads'),
+    focus: document.getElementById('viewFocus')
   };
 
   // Remove active from all views
@@ -318,6 +324,7 @@ function renderDotBanner(containerId, text) {
 function initDotBanners() {
   renderDotBanner('bannerSteam', 'Steam');
   renderDotBanner('bannerDownloads', 'Downloads');
+  renderDotBanner('bannerFocus', 'Focus');
 }
 
 // ==========================================================================
@@ -7328,4 +7335,167 @@ function initAudioVisualizer() {
   }
 
   requestAnimationFrame(animate);
+}
+
+
+// ==========================================================================
+// FOCUS MODE CONTROLLER (Tab, Countdown, Blocker & Desktop Cyber-Zen Theme)
+// ==========================================================================
+window.isFocusModeActive = false;
+
+function initFocusMode() {
+  const inputH = document.getElementById('focusInputHours');
+  const inputM = document.getElementById('focusInputMinutes');
+  const inputS = document.getElementById('focusInputSeconds');
+  const presetBtns = document.querySelectorAll('.focus-preset-btn');
+  const alwaysShowToggle = document.getElementById('focusAlwaysShowToggle');
+  const btnToggleLock = document.getElementById('btnFocusToggleLock');
+  const ctaIcon = document.getElementById('focusCtaIcon');
+  const ctaText = document.getElementById('focusCtaText');
+  const statusPill = document.getElementById('focusHubStatusPill');
+  const countdownDisplay = document.getElementById('focusCountdownDisplay');
+  const breakdownDisplay = document.getElementById('focusBreakdownDisplay');
+  const ringCircle = document.getElementById('focusRingCircle');
+  const homeBadge = document.getElementById('homeFocusBadge');
+  const homeBadgeText = document.getElementById('homeFocusBadgeText');
+
+  const CIRCUMFERENCE = 2 * Math.PI * 102; // ~640.88
+  let configuredTotalSec = 1500;
+
+  function formatHMS(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return {
+      hms: `${pad(h)}:${pad(m)}:${pad(s)}`,
+      breakdown: `${h}h ${m}m ${s}s`
+    };
+  }
+
+  function syncInputsFromSeconds(totalSec) {
+    configuredTotalSec = Math.max(5, Math.min(43200, totalSec));
+    const h = Math.floor(configuredTotalSec / 3600);
+    const m = Math.floor((configuredTotalSec % 3600) / 60);
+    const s = configuredTotalSec % 60;
+    if (inputH) inputH.value = h;
+    if (inputM) inputM.value = m;
+    if (inputS) inputS.value = s;
+    if (!window.isFocusModeActive) {
+      const f = formatHMS(configuredTotalSec);
+      if (countdownDisplay) countdownDisplay.textContent = f.hms;
+      if (breakdownDisplay) breakdownDisplay.textContent = f.breakdown;
+      if (ringCircle) ringCircle.style.strokeDashoffset = '0';
+    }
+  }
+
+  function readSecondsFromInputs() {
+    const h = Math.max(0, Math.min(12, parseInt(inputH?.value || '0', 10) || 0));
+    const m = Math.max(0, Math.min(59, parseInt(inputM?.value || '0', 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(inputS?.value || '0', 10) || 0));
+    return Math.max(5, h * 3600 + m * 60 + s);
+  }
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.isFocusModeActive) return;
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const sec = parseInt(btn.getAttribute('data-sec') || '1500', 10);
+      syncInputsFromInputsOrPreset(sec);
+    });
+  });
+
+  function syncInputsFromInputsOrPreset(sec) {
+    syncInputsFromSeconds(sec);
+  }
+
+  [inputH, inputM, inputS].forEach(inp => {
+    if (!inp) return;
+    inp.addEventListener('input', () => {
+      if (window.isFocusModeActive) return;
+      presetBtns.forEach(b => b.classList.remove('active'));
+      syncInputsFromSeconds(readSecondsFromInputs());
+    });
+  });
+
+  // Restore saved alwaysShow preference
+  try {
+    const savedAlways = localStorage.getItem('clear_dark_focus_always_show');
+    if (alwaysShowToggle && savedAlways === 'true') {
+      alwaysShowToggle.checked = true;
+    }
+  } catch {}
+
+  if (alwaysShowToggle) {
+    alwaysShowToggle.addEventListener('change', (e) => {
+      const val = !!e.target.checked;
+      try { localStorage.setItem('clear_dark_focus_always_show', String(val)); } catch {}
+      if (window.api && window.api.setFocusAlwaysShow) {
+        window.api.setFocusAlwaysShow(val);
+      }
+    });
+  }
+
+  function applyFocusUI(state) {
+    if (!state) return;
+    const active = !!state.active;
+    window.isFocusModeActive = active;
+    document.body.classList.toggle('focus-mode-active', active);
+
+    if (active) {
+      const f = formatHMS(state.remainingSec || 0);
+      if (countdownDisplay) countdownDisplay.textContent = f.hms;
+      if (breakdownDisplay) breakdownDisplay.textContent = `${f.breakdown} zbývá`;
+      if (statusPill) statusPill.textContent = 'LOCK ACTIVE';
+      if (ctaIcon) ctaIcon.textContent = '🔓';
+      if (ctaText) ctaText.textContent = 'UNLOCK FOCUS';
+      if (btnToggleLock) btnToggleLock.classList.add('locked');
+      if (homeBadge) homeBadge.style.display = 'inline-flex';
+      if (homeBadgeText) homeBadgeText.textContent = `FOCUS LOCK • ${f.hms}`;
+
+      if (ringCircle) {
+        const total = Math.max(1, state.totalSec || 1);
+        const ratio = Math.max(0, Math.min(1, (state.remainingSec || 0) / total));
+        ringCircle.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
+      }
+    } else {
+      const f = formatHMS(configuredTotalSec);
+      if (countdownDisplay) countdownDisplay.textContent = f.hms;
+      if (breakdownDisplay) breakdownDisplay.textContent = f.breakdown;
+      if (statusPill) statusPill.textContent = 'READY TO LOCK';
+      if (ctaIcon) ctaIcon.textContent = '🔒';
+      if (ctaText) ctaText.textContent = 'LOCK & START FOCUS';
+      if (btnToggleLock) btnToggleLock.classList.remove('locked');
+      if (homeBadge) homeBadge.style.display = 'none';
+      if (ringCircle) ringCircle.style.strokeDashoffset = '0';
+    }
+  }
+
+  if (btnToggleLock) {
+    btnToggleLock.addEventListener('click', async () => {
+      if (!window.api) return;
+      if (window.isFocusModeActive) {
+        const res = await window.api.stopFocusMode();
+        applyFocusUI(res);
+      } else {
+        const sec = readSecondsFromInputs();
+        const alwaysShowPill = !!(alwaysShowToggle && alwaysShowToggle.checked);
+        const res = await window.api.startFocusMode({ durationSec: sec, alwaysShowPill });
+        applyFocusUI(res);
+      }
+    });
+  }
+
+  if (window.api) {
+    if (window.api.onFocusState) {
+      window.api.onFocusState((state) => applyFocusUI(state));
+    }
+    if (window.api.getFocusState) {
+      window.api.getFocusState().then(applyFocusUI);
+    }
+  }
+
+  syncInputsFromSeconds(1500);
 }

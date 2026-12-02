@@ -1551,6 +1551,248 @@ ipcMain.handle('close-app', async () => {
   return { success: true };
 });
 
+// ============================================================================
+// FOCUS MODE: Game/App Blocker, CapCut Auto-Launcher & Floating Top Pill
+// ============================================================================
+let focusPillWindow = null;
+let focusActive = false;
+let focusEndTime = 0;
+let focusTotalSec = 0;
+let focusAlwaysShow = false;
+let focusTimerInterval = null;
+let focusBlockerInterval = null;
+
+const FOCUS_BLOCKED_EXES = new Set([
+  'steam.exe', 'steamwebhelper.exe', 'epicgameslauncher.exe', 'epicwebhelper.exe',
+  'riotclientservices.exe', 'valorant.exe', 'valorant-win64-shipping.exe', 'leagueclient.exe',
+  'battle.net.exe', 'eadesktop.exe', 'ubisoftconnect.exe',
+  'cs2.exe', 'csgo.exe', 'forzahorizon5.exe', 'forzahorizon4.exe', 'rocketleague.exe',
+  'eurotrucks2.exe', 'dirtrally.exe', 'dirtrally2.exe', 'cyberpunk2077.exe', 'witcher3.exe',
+  'gta5.exe', 'gtav.exe', 'playgtav.exe', 'minecraft.windows.exe', 'minecraftlauncher.exe',
+  'robloxplayerbeta.exe', 'robloxstudiobeta.exe', 'among us.exe', 'raft.exe',
+  'borderlands2.exe', 'thehuntercotw_f.exe', 'acs.exe', 'oblivity.exe', 'geometrydash.exe',
+  'worldoftanks.exe', 'worldofwarships.exe', 'fortniteclient-win64-shipping.exe',
+  'r5apex.exe', 'tslgame.exe',
+  'discord.exe', 'chrome.exe', 'msedge.exe', 'firefox.exe', 'opera.exe', 'opera_gx.exe', 'brave.exe', 'vivaldi.exe', 'telegram.exe', 'whatsapp.exe'
+]);
+
+function getFocusStatePayload() {
+  const remainingSec = focusActive ? Math.max(0, Math.ceil((focusEndTime - Date.now()) / 1000)) : 0;
+  return {
+    active: focusActive,
+    remainingSec,
+    totalSec: focusTotalSec,
+    alwaysShow: focusAlwaysShow
+  };
+}
+
+function broadcastFocusState() {
+  const payload = getFocusStatePayload();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('focus-state-update', payload);
+  }
+  if (focusPillWindow && !focusPillWindow.isDestroyed()) {
+    focusPillWindow.webContents.send('focus-state-update', payload);
+  }
+}
+
+function createOrShowFocusPill() {
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const screenW = primaryDisplay.bounds.width;
+  const w = 250;
+  const h = 56;
+  const x = Math.round((screenW - w) / 2);
+  const y = 8;
+
+  if (focusPillWindow && !focusPillWindow.isDestroyed()) {
+    focusPillWindow.setBounds({ x, y, width: w, height: h });
+    focusPillWindow.showInactive();
+    focusPillWindow.setAlwaysOnTop(true, 'screen-saver');
+    broadcastFocusState();
+    return;
+  }
+
+  focusPillWindow = new BrowserWindow({
+    title: 'Clear Dark Focus Pill',
+    width: w,
+    height: h,
+    x,
+    y,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: false,
+    hasShadow: false,
+    focusable: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true
+    }
+  });
+
+  focusPillWindow.setAlwaysOnTop(true, 'screen-saver');
+  focusPillWindow.loadFile(path.join(__dirname, 'src', 'focus-pill.html'));
+  focusPillWindow.once('ready-to-show', () => {
+    if (focusActive && focusPillWindow && !focusPillWindow.isDestroyed()) {
+      focusPillWindow.showInactive();
+      focusPillWindow.setAlwaysOnTop(true, 'screen-saver');
+      broadcastFocusState();
+    }
+  });
+  focusPillWindow.on('closed', () => {
+    focusPillWindow = null;
+  });
+}
+
+function closeFocusPill() {
+  if (focusPillWindow && !focusPillWindow.isDestroyed()) {
+    focusPillWindow.close();
+    focusPillWindow = null;
+  }
+}
+
+function launchCapCut() {
+  try {
+    const localApp = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+    const candidates = [
+      path.join(localApp, 'CapCut', 'Apps', 'CapCut.exe'),
+      path.join(localApp, 'CapCut', 'CapCut.exe'),
+      'C:\\Program Files\\CapCut\\CapCut.exe',
+      'C:\\Program Files (x86)\\CapCut\\CapCut.exe'
+    ];
+    for (const exe of candidates) {
+      if (fs.existsSync(exe)) {
+        exec(`start "" "${exe}"`);
+        log(`[Focus Mode] Launched CapCut from ${exe}`);
+        return;
+      }
+    }
+    // Search Start Menu / AppData or launch via CapCut protocol / Comet fallback
+    const psCmd = `
+      $exe = Get-ChildItem "$env:LOCALAPPDATA\\CapCut" -Filter "CapCut.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName;
+      if ($exe) { Start-Process $exe; exit 0 }
+      $app = Get-StartApps | Where-Object { $_.Name -like '*CapCut*' } | Select-Object -First 1;
+      if ($app) { Start-Process ("shell:AppsFolder\\" + $app.AppID); exit 0 }
+      exit 1
+    `;
+    execFile('powershell', ['-NoProfile', '-Command', psCmd], { windowsHide: true }, (err) => {
+      if (err) {
+        log('[Focus Mode] CapCut executable not installed locally, opening CapCut Web in Comet...');
+        const cometPath = 'C:\\Program Files\\Perplexity\\Comet\\Application\\comet.exe';
+        if (fs.existsSync(cometPath)) {
+          exec(`start "" "${cometPath}" "https://www.capcut.com/editor"`);
+        } else {
+          exec('start "" "https://www.capcut.com/editor"');
+        }
+      } else {
+        log('[Focus Mode] Launched CapCut via PowerShell search/StartApps');
+      }
+    });
+  } catch (e) {
+    log('[Focus Mode] CapCut launch error: ' + e.message);
+  }
+}
+
+function runFocusProcessBlocker() {
+  if (!focusActive) return;
+  exec('tasklist /NH /FO CSV', { windowsHide: true }, (err, stdout) => {
+    if (err || !stdout || !focusActive) return;
+    const seen = new Set();
+    const lines = stdout.split(/\r?\n/);
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const m = line.match(/^"([^"]+)"/);
+      if (!m) continue;
+      const procName = m[1];
+      const lower = procName.toLowerCase();
+      if (FOCUS_BLOCKED_EXES.has(lower) && !seen.has(lower)) {
+        seen.add(lower);
+        exec(`taskkill /F /IM "${procName}"`, { windowsHide: true }, (kErr) => {
+          if (!kErr) {
+            log(`[Focus Mode] Blocked & terminated: ${procName}`);
+            const displayName = procName.replace(/\.exe$/i, '');
+            if (focusPillWindow && !focusPillWindow.isDestroyed()) {
+              focusPillWindow.webContents.send('focus-blocked-notice', displayName);
+            }
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.send('focus-blocked-notice', displayName);
+            }
+          }
+        });
+      }
+    }
+  });
+}
+
+function stopFocusModeInternal() {
+  focusActive = false;
+  focusEndTime = 0;
+  if (focusTimerInterval) { clearInterval(focusTimerInterval); focusTimerInterval = null; }
+  if (focusBlockerInterval) { clearInterval(focusBlockerInterval); focusBlockerInterval = null; }
+  closeFocusPill();
+  broadcastFocusState();
+  log('[Focus Mode] Stopped / Unlocked.');
+}
+
+ipcMain.handle('focus-start', async (_event, opts = {}) => {
+  const durationSec = Math.max(5, Math.min(43200, parseInt(opts.durationSec || 1500, 10)));
+  focusAlwaysShow = !!opts.alwaysShowPill;
+  focusTotalSec = durationSec;
+  focusEndTime = Date.now() + durationSec * 1000;
+  focusActive = true;
+
+  if (focusTimerInterval) clearInterval(focusTimerInterval);
+  if (focusBlockerInterval) clearInterval(focusBlockerInterval);
+
+  createOrShowFocusPill();
+  broadcastFocusState();
+  launchCapCut();
+  runFocusProcessBlocker();
+
+  focusTimerInterval = setInterval(() => {
+    if (!focusActive) return;
+    if (Date.now() >= focusEndTime) {
+      stopFocusModeInternal();
+      return;
+    }
+    if (focusPillWindow && !focusPillWindow.isDestroyed()) {
+      focusPillWindow.setAlwaysOnTop(true, 'screen-saver');
+    }
+    broadcastFocusState();
+  }, 1000);
+
+  focusBlockerInterval = setInterval(runFocusProcessBlocker, 1200);
+  log(`[Focus Mode] Started for ${durationSec}s (alwaysShow=${focusAlwaysShow})`);
+  return getFocusStatePayload();
+});
+
+ipcMain.handle('focus-stop', async () => {
+  stopFocusModeInternal();
+  return getFocusStatePayload();
+});
+
+ipcMain.handle('focus-get-state', async () => {
+  return getFocusStatePayload();
+});
+
+ipcMain.on('focus-set-always-show', (_event, val) => {
+  focusAlwaysShow = !!val;
+  broadcastFocusState();
+});
+
+ipcMain.on('focus-pill-expanded', (_event, expanded) => {
+  if (!focusPillWindow || focusPillWindow.isDestroyed()) return;
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const screenW = primaryDisplay.bounds.width;
+  const w = expanded ? 290 : 250;
+  const h = expanded ? 120 : 56;
+  const x = Math.round((screenW - w) / 2);
+  focusPillWindow.setBounds({ x, y: 8, width: w, height: h });
+});
+
 app.whenReady().then(() => {
   try {
     session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {

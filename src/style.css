@@ -4367,3 +4367,339 @@ body.desktop-body {
 }
 
 
+
+
+/* ==========================================================================
+   FOCUS MODE TAB & MEGA-FANCY CYBER-ZEN DESKTOP THEME
+   ========================================================================== */
+.branch-icon-focus {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.home-focus-badge {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(10, 12, 22, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.55);
+  box-shadow: 0 0 22px rgba(139, 92, 246, 0.28);
+  color: #e9d5ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.hfb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00f0ff;
+  box-shadow: 0 0 10px #00f0ff;
+  animation: focusPulse 1.5s infinite;
+}
+
+@keyframes focusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.view-focus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.dot-banner-focus .b-dot.active {
+  background: #a78bfa;
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.85), 0 0 20px rgba(0, 240, 255, 0.4);
+}
+
+.focus-hub-grid {
+  display: grid;
+  grid-template-columns: 340px 460px;
+  gap: 26px;
+  align-items: stretch;
+  max-width: 92vw;
+}
+
+.focus-ring-card,
+.focus-config-card {
+  padding: 26px;
+  border-radius: 24px;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  background: rgba(10, 13, 24, 0.82);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(139, 92, 246, 0.12);
+}
+
+.focus-ring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.focus-ring-wrap {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.focus-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.focus-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 10;
+}
+
+.focus-ring-progress {
+  fill: none;
+  stroke: url(#focusRingGrad);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 641;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s linear;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5));
+}
+
+.focus-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.focus-status-pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #00f0ff;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.focus-countdown-text {
+  font-size: 34px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+}
+
+.focus-breakdown-text {
+  font-size: 12px;
+  color: #9bb3d4;
+  margin-top: 4px;
+}
+
+.focus-lock-cta {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(0, 195, 255, 0.8));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgba(139, 92, 246, 0.35);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.focus-lock-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(0, 240, 255, 0.4);
+}
+
+.focus-lock-cta.locked {
+  background: linear-gradient(135deg, rgba(220, 38, 90, 0.85), rgba(139, 92, 246, 0.85));
+  border-color: rgba(255, 95, 135, 0.65);
+}
+
+.focus-config-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.focus-section-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #a78bfa;
+}
+
+.focus-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-preset-btn {
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d6e4f5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.focus-preset-btn:hover,
+.focus-preset-btn.active {
+  background: rgba(139, 92, 246, 0.25);
+  border-color: #a78bfa;
+  color: #ffffff;
+}
+
+.focus-hms-inputs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.focus-hms-box {
+  flex: 1;
+  background: rgba(5, 8, 15, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.focus-hms-box label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8fa8c8;
+  font-weight: 700;
+}
+
+.focus-hms-box input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-hms-sep {
+  font-size: 24px;
+  font-weight: 800;
+  color: #6b7d99;
+}
+
+.focus-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.focus-toggle-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.focus-toggle-sub {
+  font-size: 11px;
+  color: #8fa8c8;
+  margin-top: 2px;
+}
+
+.focus-rules-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(6, 9, 18, 0.72);
+  border: 1px solid rgba(0, 240, 255, 0.16);
+  font-size: 12px;
+  color: #c5d7ee;
+}
+
+/* ==========================================================================
+   DESKTOP-WIDE MEGA FANCY FOCUS STYLE (when body.focus-mode-active is set)
+   ========================================================================== */
+body.focus-mode-active::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.20), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(0, 240, 255, 0.16), transparent 45%),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(4, 6, 14, 0.75) 100%);
+  animation: focusAuraDrift 8s ease-in-out infinite alternate;
+}
+
+@keyframes focusAuraDrift {
+  0% { opacity: 0.75; }
+  100% { opacity: 1; }
+}
+
+body.focus-mode-active .glass-card {
+  border-color: rgba(139, 92, 246, 0.48) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 26px rgba(139, 92, 246, 0.16), inset 0 1px 0 rgba(0, 240, 255, 0.35) !important;
+}
+
+body.focus-mode-active .clock-display .dot.active {
+  background: #c4b5fd !important;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.9), 0 0 24px rgba(0, 240, 255, 0.5) !important;
+}
+
+body.focus-mode-active #navBtnDownloads,
+body.focus-mode-active #navBtnSteam {
+  opacity: 0.42;
+  filter: grayscale(0.75);
+  position: relative;
+}
+
+body.focus-mode-active #navBtnFocus {
+  border-color: rgba(0, 240, 255, 0.7) !important;
+  background: rgba(139, 92, 246, 0.25) !important;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.35);
+}

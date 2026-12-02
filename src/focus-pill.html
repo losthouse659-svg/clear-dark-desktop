@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Focus Pill</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .pill {
+      margin-top: 2px;
+      background: rgba(5, 7, 12, 0.94);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 22px;
+      padding: 7px 16px;
+      color: #eef6ff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78), 0 0 18px rgba(0, 240, 255, 0.16);
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 146px;
+      backdrop-filter: blur(18px);
+    }
+    .pill:hover {
+      border-color: rgba(0, 240, 255, 0.75);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 22px rgba(0, 240, 255, 0.28);
+    }
+    .pill.blocked-flash {
+      border-color: rgba(255, 75, 110, 0.9);
+      box-shadow: 0 10px 30px rgba(255, 40, 90, 0.45);
+    }
+    .row-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00f0ff;
+      box-shadow: 0 0 8px #00f0ff;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.82); }
+    }
+    .time-inline {
+      font-variant-numeric: tabular-nums;
+      color: #a6f0ff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .expanded-box {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.expanded .expanded-box {
+      display: flex;
+    }
+    .big-timer {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #00f0ff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub-info {
+      font-size: 10.5px;
+      color: #8fa8c8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00f0ff, #8b5cf6);
+      transition: width 0.5s linear;
+    }
+    .blocked-msg {
+      display: none;
+      font-size: 11px;
+      color: #ff6b8b;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .pill.blocked-flash .blocked-msg {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="pill" id="focusPill" title="Kliknutím zobrazíš/skryješ odpočet">
+    <div class="row-top">
+      <span class="dot"></span>
+      <span id="pillLabel">FOCUS LOCK</span>
+      <span class="time-inline" id="inlineTimer" style="display:none;">00:00:00</span>
+    </div>
+    <div class="blocked-msg" id="blockedMsg"></div>
+    <div class="expanded-box">
+      <div class="big-timer" id="bigTimer">00:00:00</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="sub-info">
+        <span id="subBreakdown">0h 0m 0s zbývá</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pill = document.getElementById('focusPill');
+    const inlineTimer = document.getElementById('inlineTimer');
+    const bigTimer = document.getElementById('bigTimer');
+    const subBreakdown = document.getElementById('subBreakdown');
+    const progressFill = document.getElementById('progressFill');
+    const blockedMsg = document.getElementById('blockedMsg');
+
+    let isExpanded = false;
+    let alwaysShow = false;
+    let flashTimeout = null;
+
+    function fmt(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        hms: `${pad(h)}:${pad(m)}:${pad(s)}`,
+        text: `${h}h ${m}m ${s}s zbývá`
+      };
+    }
+
+    function applyState(state) {
+      if (!state) return;
+      alwaysShow = !!state.alwaysShow;
+      const rem = state.remainingSec || 0;
+      const total = Math.max(1, state.totalSec || 1);
+      const f = fmt(rem);
+
+      inlineTimer.textContent = f.hms;
+      bigTimer.textContent = f.hms;
+      subBreakdown.textContent = f.text;
+      progressFill.style.width = `${Math.max(0, Math.min(100, (rem / total) * 100)).toFixed(1)}%`;
+
+      inlineTimer.style.display = (alwaysShow && !isExpanded) ? 'inline' : 'none';
+    }
+
+    pill.addEventListener('click', () => {
+      isExpanded = !isExpanded;
+      pill.classList.toggle('expanded', isExpanded);
+      inlineTimer.style.display = (alwaysShow && !isExpanded) ? 'inline' : 'none';
+      if (window.api && window.api.setFocusPillExpanded) {
+        window.api.setFocusPillExpanded(isExpanded);
+      }
+    });
+
+    if (window.api) {
+      if (window.api.onFocusState) {
+        window.api.onFocusState(applyState);
+      }
+      if (window.api.onFocusBlockedNotice) {
+        window.api.onFocusBlockedNotice((appName) => {
+          blockedMsg.textContent = `Zablokováno: ${appName}`;
+          pill.classList.add('blocked-flash');
+          if (flashTimeout) clearTimeout(flashTimeout);
+          flashTimeout = setTimeout(() => pill.classList.remove('blocked-flash'), 2500);
+        });
+      }
+      if (window.api.getFocusState) {
+        window.api.getFocusState().then(applyState);
+      }
+    }
+  </script>
+</body>
+</html>

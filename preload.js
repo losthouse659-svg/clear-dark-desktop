@@ -40,5 +40,12 @@ contextBridge.exposeInMainWorld('api', {
   onAutoWeatherState: (callback) => ipcRenderer.on('auto-weather-state', (_event, active) => callback(active)),
   getAutoWeatherEnabled: () => ipcRenderer.invoke('get-auto-weather-enabled'),
   sendUserLocation: (coords) => ipcRenderer.send('update-user-location', coords),
-  refreshWeather: () => ipcRenderer.send('refresh-weather')
+  refreshWeather: () => ipcRenderer.send('refresh-weather'),
+  startFocusMode: (opts) => ipcRenderer.invoke('focus-start', opts),
+  stopFocusMode: () => ipcRenderer.invoke('focus-stop'),
+  getFocusState: () => ipcRenderer.invoke('focus-get-state'),
+  setFocusAlwaysShow: (val) => ipcRenderer.send('focus-set-always-show', val),
+  onFocusState: (callback) => ipcRenderer.on('focus-state-update', (_event, data) => callback(data)),
+  onFocusBlockedNotice: (callback) => ipcRenderer.on('focus-blocked-notice', (_event, appName) => callback(appName)),
+  setFocusPillExpanded: (expanded) => ipcRenderer.send('focus-pill-expanded', expanded)
 });
