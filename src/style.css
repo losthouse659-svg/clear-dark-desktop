@@ -4632,6 +4632,10 @@ body.desktop-body {
   text-align: center;
   font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  cursor: text;
 }
 
 .focus-hms-box input::-webkit-outer-spin-button,

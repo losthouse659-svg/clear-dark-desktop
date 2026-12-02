@@ -7363,10 +7363,19 @@ function initFocusMode() {
   let configuredTotalSec = 1500;
 
   const appChips = document.querySelectorAll('#focusAllowedAppsGrid .focus-app-chip');
-  let allowedApps = ['comet', 'clipchamp'];
+  let allowedApps = ['comet', 'clipchamp', 'antigravity'];
   try {
     const savedApps = JSON.parse(localStorage.getItem('clear_dark_focus_allowed_apps') || 'null');
-    if (Array.isArray(savedApps) && savedApps.length > 0) allowedApps = savedApps;
+    if (Array.isArray(savedApps) && savedApps.length > 0) {
+      allowedApps = savedApps;
+      if (!localStorage.getItem('clear_dark_focus_ag_migrated')) {
+        if (!allowedApps.includes('antigravity')) allowedApps.push('antigravity');
+        localStorage.setItem('clear_dark_focus_allowed_apps', JSON.stringify(allowedApps));
+        localStorage.setItem('clear_dark_focus_ag_migrated', '1');
+      }
+    } else {
+      localStorage.setItem('clear_dark_focus_ag_migrated', '1');
+    }
   } catch {}
 
   function syncAppChipsUI() {
@@ -7445,10 +7454,19 @@ function initFocusMode() {
 
   [inputH, inputM, inputS].forEach(inp => {
     if (!inp) return;
+    inp.addEventListener('focus', () => {
+      if (!window.isFocusModeActive) inp.select();
+    });
     inp.addEventListener('input', () => {
       if (window.isFocusModeActive) return;
       presetBtns.forEach(b => b.classList.remove('active'));
-      syncInputsFromSeconds(readSecondsFromInputs());
+      configuredTotalSec = readSecondsFromInputs();
+      const f = formatHMS(configuredTotalSec);
+      if (countdownDisplay) countdownDisplay.textContent = f.hms;
+      if (breakdownDisplay) breakdownDisplay.textContent = f.breakdown;
+    });
+    inp.addEventListener('blur', () => {
+      if (!window.isFocusModeActive) syncInputsFromSeconds(readSecondsFromInputs());
     });
   });
 

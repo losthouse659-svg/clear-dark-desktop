@@ -1559,11 +1559,12 @@ let focusActive = false;
 let focusEndTime = 0;
 let focusTotalSec = 0;
 let focusAlwaysShow = false;
-let focusAllowedKeys = new Set(['comet', 'clipchamp']);
+let focusAllowedKeys = new Set(['comet', 'clipchamp', 'antigravity']);
 let focusTimerInterval = null;
 let focusBlockerInterval = null;
 
 const FOCUS_CATEGORY_EXES = {
+  antigravity: ['antigravity.exe'],
   discord: ['discord.exe'],
   spotify: ['spotify.exe'],
   browsers: ['chrome.exe', 'msedge.exe', 'firefox.exe', 'opera.exe', 'opera_gx.exe', 'brave.exe', 'vivaldi.exe'],
