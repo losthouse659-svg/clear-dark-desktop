@@ -7359,8 +7359,40 @@ function initFocusMode() {
   const homeBadge = document.getElementById('homeFocusBadge');
   const homeBadgeText = document.getElementById('homeFocusBadgeText');
 
-  const CIRCUMFERENCE = 2 * Math.PI * 102; // ~640.88
+  const CIRCUMFERENCE = 2 * Math.PI * 100; // 628.32
   let configuredTotalSec = 1500;
+
+  const appChips = document.querySelectorAll('#focusAllowedAppsGrid .focus-app-chip');
+  let allowedApps = ['comet', 'clipchamp'];
+  try {
+    const savedApps = JSON.parse(localStorage.getItem('clear_dark_focus_allowed_apps') || 'null');
+    if (Array.isArray(savedApps) && savedApps.length > 0) allowedApps = savedApps;
+  } catch {}
+
+  function syncAppChipsUI() {
+    appChips.forEach(chip => {
+      const k = chip.getAttribute('data-app-key');
+      chip.classList.toggle('active', allowedApps.includes(k));
+    });
+    if (window.api && window.api.setFocusAllowedApps) {
+      window.api.setFocusAllowedApps(allowedApps);
+    }
+  }
+  syncAppChipsUI();
+
+  appChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const k = chip.getAttribute('data-app-key');
+      if (!k) return;
+      if (allowedApps.includes(k)) {
+        allowedApps = allowedApps.filter(x => x !== k);
+      } else {
+        allowedApps = [...allowedApps, k];
+      }
+      try { localStorage.setItem('clear_dark_focus_allowed_apps', JSON.stringify(allowedApps)); } catch {}
+      syncAppChipsUI();
+    });
+  });
 
   function formatHMS(sec) {
     sec = Math.max(0, Math.floor(sec));
@@ -7482,7 +7514,7 @@ function initFocusMode() {
       } else {
         const sec = readSecondsFromInputs();
         const alwaysShowPill = !!(alwaysShowToggle && alwaysShowToggle.checked);
-        const res = await window.api.startFocusMode({ durationSec: sec, alwaysShowPill });
+        const res = await window.api.startFocusMode({ durationSec: sec, alwaysShowPill, allowedApps });
         applyFocusUI(res);
       }
     });

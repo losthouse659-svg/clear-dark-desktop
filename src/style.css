@@ -4373,9 +4373,9 @@ body.desktop-body {
    FOCUS MODE TAB & MEGA-FANCY CYBER-ZEN DESKTOP THEME
    ========================================================================== */
 .branch-icon-focus {
-  color: #a78bfa;
-  background: rgba(139, 92, 246, 0.14);
-  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #7ee8fa;
+  background: rgba(0, 216, 255, 0.10);
+  border: 1px solid rgba(0, 216, 255, 0.25);
 }
 
 .home-focus-badge {
@@ -4385,10 +4385,10 @@ body.desktop-body {
   gap: 8px;
   padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(10, 12, 22, 0.85);
-  border: 1px solid rgba(139, 92, 246, 0.55);
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.28);
-  color: #e9d5ff;
+  background: rgba(12, 16, 26, 0.86);
+  border: 1px solid rgba(0, 216, 255, 0.45);
+  box-shadow: 0 0 20px rgba(0, 216, 255, 0.22);
+  color: #ccefff;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -4398,8 +4398,8 @@ body.desktop-body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #00f0ff;
-  box-shadow: 0 0 10px #00f0ff;
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff;
   animation: focusPulse 1.5s infinite;
 }
 
@@ -4416,15 +4416,10 @@ body.desktop-body {
   gap: 24px;
 }
 
-.dot-banner-focus .b-dot.active {
-  background: #a78bfa;
-  box-shadow: 0 0 10px rgba(167, 139, 250, 0.85), 0 0 20px rgba(0, 240, 255, 0.4);
-}
-
 .focus-hub-grid {
   display: grid;
-  grid-template-columns: 340px 460px;
-  gap: 26px;
+  grid-template-columns: 340px 490px;
+  gap: 24px;
   align-items: stretch;
   max-width: 92vw;
 }
@@ -4432,10 +4427,12 @@ body.desktop-body {
 .focus-ring-card,
 .focus-config-card {
   padding: 26px;
-  border-radius: 24px;
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  background: rgba(10, 13, 24, 0.82);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(139, 92, 246, 0.12);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top-color: rgba(166, 240, 255, 0.22);
+  background: rgba(12, 16, 26, 0.78);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .focus-ring-card {
@@ -4448,8 +4445,8 @@ body.desktop-body {
 
 .focus-ring-wrap {
   position: relative;
-  width: 230px;
-  height: 230px;
+  width: 236px;
+  height: 236px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4461,21 +4458,28 @@ body.desktop-body {
   transform: rotate(-90deg);
 }
 
+.focus-ring-ticks {
+  fill: none;
+  stroke: rgba(166, 240, 255, 0.18);
+  stroke-width: 3;
+  stroke-dasharray: 2 9.8;
+}
+
 .focus-ring-bg {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.07);
-  stroke-width: 10;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 9;
 }
 
 .focus-ring-progress {
   fill: none;
   stroke: url(#focusRingGrad);
-  stroke-width: 10;
+  stroke-width: 9;
   stroke-linecap: round;
-  stroke-dasharray: 641;
+  stroke-dasharray: 628.32;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.5s linear;
-  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5));
+  filter: drop-shadow(0 0 12px rgba(0, 216, 255, 0.55));
 }
 
 .focus-ring-center {
@@ -4492,9 +4496,9 @@ body.desktop-body {
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
-  color: #00f0ff;
-  background: rgba(0, 240, 255, 0.12);
-  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: #a6f0ff;
+  background: rgba(0, 216, 255, 0.10);
+  border: 1px solid rgba(0, 216, 255, 0.28);
   padding: 3px 10px;
   border-radius: 999px;
   margin-bottom: 8px;
@@ -4506,11 +4510,12 @@ body.desktop-body {
   font-variant-numeric: tabular-nums;
   letter-spacing: 1.5px;
   color: #ffffff;
+  text-shadow: 0 0 18px rgba(166, 240, 255, 0.28);
 }
 
 .focus-breakdown-text {
   font-size: 12px;
-  color: #9bb3d4;
+  color: #88a2c4;
   margin-top: 4px;
 }
 
@@ -4518,42 +4523,45 @@ body.desktop-body {
   width: 100%;
   padding: 14px 20px;
   border-radius: 16px;
-  border: 1px solid rgba(0, 240, 255, 0.55);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(0, 195, 255, 0.8));
-  color: #ffffff;
-  font-size: 14px;
+  border: 1px solid rgba(0, 216, 255, 0.45);
+  background: linear-gradient(135deg, rgba(0, 185, 240, 0.28), rgba(14, 116, 144, 0.45));
+  color: #e6f9ff;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.3px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 10px 28px rgba(139, 92, 246, 0.35);
-  transition: transform 0.18s, box-shadow 0.18s;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 216, 255, 0.16);
+  transition: all 0.18s;
 }
 
 .focus-lock-cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(0, 240, 255, 0.4);
+  border-color: rgba(166, 240, 255, 0.85);
+  background: linear-gradient(135deg, rgba(0, 210, 255, 0.38), rgba(14, 140, 175, 0.55));
+  box-shadow: 0 14px 32px rgba(0, 216, 255, 0.26);
 }
 
 .focus-lock-cta.locked {
-  background: linear-gradient(135deg, rgba(220, 38, 90, 0.85), rgba(139, 92, 246, 0.85));
+  background: linear-gradient(135deg, rgba(220, 38, 90, 0.35), rgba(153, 27, 66, 0.45));
   border-color: rgba(255, 95, 135, 0.65);
+  color: #ffe4eb;
 }
 
 .focus-config-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .focus-section-title {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1.4px;
-  color: #a78bfa;
+  letter-spacing: 1.5px;
+  color: #7ee8fa;
 }
 
 .focus-presets-row {
@@ -4563,11 +4571,11 @@ body.desktop-body {
 }
 
 .focus-preset-btn {
-  padding: 8px 13px;
+  padding: 7px 13px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #d6e4f5;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #c2d4eb;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -4576,9 +4584,10 @@ body.desktop-body {
 
 .focus-preset-btn:hover,
 .focus-preset-btn.active {
-  background: rgba(139, 92, 246, 0.25);
-  border-color: #a78bfa;
+  background: rgba(0, 216, 255, 0.16);
+  border-color: rgba(0, 216, 255, 0.55);
   color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 216, 255, 0.15);
 }
 
 .focus-hms-inputs {
@@ -4590,20 +4599,25 @@ body.desktop-body {
 
 .focus-hms-box {
   flex: 1;
-  background: rgba(5, 8, 15, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(7, 10, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  transition: border-color 0.2s;
+}
+
+.focus-hms-box:focus-within {
+  border-color: rgba(0, 216, 255, 0.55);
 }
 
 .focus-hms-box label {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: #8fa8c8;
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  color: #7e95b5;
   font-weight: 700;
 }
 
@@ -4612,17 +4626,24 @@ body.desktop-body {
   background: transparent;
   border: none;
   outline: none;
-  color: #ffffff;
-  font-size: 24px;
+  color: #e6f9ff;
+  font-size: 26px;
   font-weight: 800;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.focus-hms-box input::-webkit-outer-spin-button,
+.focus-hms-box input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .focus-hms-sep {
   font-size: 24px;
   font-weight: 800;
-  color: #6b7d99;
+  color: #4f6380;
 }
 
 .focus-toggle-card {
@@ -4632,7 +4653,7 @@ body.desktop-body {
   gap: 14px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -4644,20 +4665,56 @@ body.desktop-body {
 
 .focus-toggle-sub {
   font-size: 11px;
-  color: #8fa8c8;
+  color: #849bb8;
   margin-top: 2px;
 }
 
-.focus-rules-box {
-  display: flex;
-  flex-direction: column;
+.focus-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(6, 9, 18, 0.72);
-  border: 1px solid rgba(0, 240, 255, 0.16);
+}
+
+.focus-app-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(7, 10, 18, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #849bb8;
   font-size: 12px;
-  color: #c5d7ee;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  text-align: left;
+}
+
+.focus-app-chip:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #dbeafe;
+}
+
+.fac-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #475569;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+
+.focus-app-chip.active {
+  background: rgba(0, 216, 255, 0.12);
+  border-color: rgba(0, 216, 255, 0.5);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 216, 255, 0.12);
+}
+
+.focus-app-chip.active .fac-dot {
+  background: #00e5ff;
+  box-shadow: 0 0 8px #00e5ff;
 }
 
 /* ==========================================================================
@@ -4670,9 +4727,9 @@ body.focus-mode-active::before {
   pointer-events: none;
   z-index: 2;
   background:
-    radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.20), transparent 45%),
-    radial-gradient(circle at 80% 80%, rgba(0, 240, 255, 0.16), transparent 45%),
-    radial-gradient(circle at 50% 50%, transparent 55%, rgba(4, 6, 14, 0.75) 100%);
+    radial-gradient(circle at 20% 20%, rgba(0, 216, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(4, 6, 12, 0.72) 100%);
   animation: focusAuraDrift 8s ease-in-out infinite alternate;
 }
 
@@ -4682,24 +4739,23 @@ body.focus-mode-active::before {
 }
 
 body.focus-mode-active .glass-card {
-  border-color: rgba(139, 92, 246, 0.48) !important;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 26px rgba(139, 92, 246, 0.16), inset 0 1px 0 rgba(0, 240, 255, 0.35) !important;
+  border-color: rgba(0, 216, 255, 0.32) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 216, 255, 0.10), inset 0 1px 0 rgba(166, 240, 255, 0.25) !important;
 }
 
 body.focus-mode-active .clock-display .dot.active {
-  background: #c4b5fd !important;
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.9), 0 0 24px rgba(0, 240, 255, 0.5) !important;
+  background: #a6f0ff !important;
+  box-shadow: 0 0 12px rgba(0, 216, 255, 0.9), 0 0 24px rgba(59, 130, 246, 0.45) !important;
 }
 
 body.focus-mode-active #navBtnDownloads,
 body.focus-mode-active #navBtnSteam {
   opacity: 0.42;
   filter: grayscale(0.75);
-  position: relative;
 }
 
 body.focus-mode-active #navBtnFocus {
-  border-color: rgba(0, 240, 255, 0.7) !important;
-  background: rgba(139, 92, 246, 0.25) !important;
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.35);
+  border-color: rgba(0, 216, 255, 0.7) !important;
+  background: rgba(0, 216, 255, 0.18) !important;
+  box-shadow: 0 0 20px rgba(0, 216, 255, 0.28);
 }

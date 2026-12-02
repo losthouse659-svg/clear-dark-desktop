@@ -1126,23 +1126,24 @@
       </button>
 
       <div class="branch-banner-row">
-        <div class="dot-text-banner dot-banner-focus" id="bannerFocus"></div>
+        <div class="dot-text-banner dot-banner-cyan" id="bannerFocus"></div>
       </div>
 
       <div class="focus-hub-grid">
-        <!-- Left: Circular Cyber-Zen Countdown Ring -->
+        <!-- Left: Circular OLED Countdown Ring -->
         <article class="glass-card focus-ring-card">
           <div class="focus-ring-wrap">
             <svg class="focus-ring-svg" viewBox="0 0 240 240">
               <defs>
                 <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#00f0ff" />
-                  <stop offset="50%" stop-color="#8b5cf6" />
-                  <stop offset="100%" stop-color="#ec4899" />
+                  <stop offset="0%" stop-color="#a6f0ff" />
+                  <stop offset="55%" stop-color="#00d8ff" />
+                  <stop offset="100%" stop-color="#3b82f6" />
                 </linearGradient>
               </defs>
-              <circle class="focus-ring-bg" cx="120" cy="120" r="102"></circle>
-              <circle class="focus-ring-progress" id="focusRingCircle" cx="120" cy="120" r="102"></circle>
+              <circle class="focus-ring-ticks" cx="120" cy="120" r="113"></circle>
+              <circle class="focus-ring-bg" cx="120" cy="120" r="100"></circle>
+              <circle class="focus-ring-progress" id="focusRingCircle" cx="120" cy="120" r="100"></circle>
             </svg>
             <div class="focus-ring-center">
               <div class="focus-status-pill" id="focusHubStatusPill">READY TO LOCK</div>
@@ -1157,9 +1158,9 @@
           </button>
         </article>
 
-        <!-- Right: Time Config, Mini Pill Option & Blocker Rules -->
+        <!-- Right: Time Config, Mini Pill Option & Allowed Apps Whitelist -->
         <article class="glass-card focus-config-card">
-          <div class="focus-section-title">NASTAVENÍ DÉLKY SOUSTŘEDĚNÍ</div>
+          <div class="focus-section-title">DÉLKA SOUSTŘEDĚNÍ</div>
           <div class="focus-presets-row">
             <button class="focus-preset-btn" data-sec="900">15 min</button>
             <button class="focus-preset-btn active" data-sec="1500">25 min</button>
@@ -1188,18 +1189,40 @@
           <div class="focus-toggle-card">
             <div class="focus-toggle-info">
               <div class="focus-toggle-title">Promítat odpočet v mini okně pořád</div>
-              <div class="focus-toggle-sub">Vypnuto = v horním černém mini okně se čas ukáže až po rozkliknutí</div>
+              <div class="focus-toggle-sub">Vypnuto = čas se v horním černém okně ukáže až po kliknutí</div>
             </div>
             <label class="ws-switch">
               <input type="checkbox" id="focusAlwaysShowToggle" />
-              <span class="ws-slider"></span>
+              <span class="ws-switch-slider"></span>
             </label>
           </div>
 
-          <div class="focus-rules-box">
-            <div class="focus-rule allow">✅ <strong>Povoleno:</strong> Comet &amp; Clipchamp (otevře se automaticky při startu)</div>
-            <div class="focus-rule block">🚫 <strong>Blokováno:</strong> Všechny hry (Steam, CS2, Forza, Rocket League, Epic…) &amp; ostatní prohlížeče / Discord</div>
-            <div class="focus-rule style">✨ <strong>Desktop Styl:</strong> Aktivuje Focus Cyber-Zen motiv a horní plovoucí okénko</div>
+          <div class="focus-section-title" style="margin-top: 2px;">POVOLENÉ APLIKACE (NASTAVENÍ BLOKÁTORU)</div>
+          <div class="focus-apps-grid" id="focusAllowedAppsGrid">
+            <button type="button" class="focus-app-chip active" data-app-key="comet">
+              <span class="fac-dot"></span>
+              <span class="fac-name">Comet</span>
+            </button>
+            <button type="button" class="focus-app-chip active" data-app-key="clipchamp">
+              <span class="fac-dot"></span>
+              <span class="fac-name">Clipchamp</span>
+            </button>
+            <button type="button" class="focus-app-chip" data-app-key="spotify">
+              <span class="fac-dot"></span>
+              <span class="fac-name">Spotify</span>
+            </button>
+            <button type="button" class="focus-app-chip" data-app-key="discord">
+              <span class="fac-dot"></span>
+              <span class="fac-name">Discord</span>
+            </button>
+            <button type="button" class="focus-app-chip" data-app-key="browsers">
+              <span class="fac-dot"></span>
+              <span class="fac-name">Ostatní prohlížeče</span>
+            </button>
+            <button type="button" class="focus-app-chip" data-app-key="games">
+              <span class="fac-dot"></span>
+              <span class="fac-name">Steam &amp; Hry</span>
+            </button>
           </div>
         </article>
       </div>

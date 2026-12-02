@@ -1559,22 +1559,39 @@ let focusActive = false;
 let focusEndTime = 0;
 let focusTotalSec = 0;
 let focusAlwaysShow = false;
+let focusAllowedKeys = new Set(['comet', 'clipchamp']);
 let focusTimerInterval = null;
 let focusBlockerInterval = null;
 
-const FOCUS_BLOCKED_EXES = new Set([
-  'steam.exe', 'steamwebhelper.exe', 'epicgameslauncher.exe', 'epicwebhelper.exe',
-  'riotclientservices.exe', 'valorant.exe', 'valorant-win64-shipping.exe', 'leagueclient.exe',
-  'battle.net.exe', 'eadesktop.exe', 'ubisoftconnect.exe',
-  'cs2.exe', 'csgo.exe', 'forzahorizon5.exe', 'forzahorizon4.exe', 'rocketleague.exe',
-  'eurotrucks2.exe', 'dirtrally.exe', 'dirtrally2.exe', 'cyberpunk2077.exe', 'witcher3.exe',
-  'gta5.exe', 'gtav.exe', 'playgtav.exe', 'minecraft.windows.exe', 'minecraftlauncher.exe',
-  'robloxplayerbeta.exe', 'robloxstudiobeta.exe', 'among us.exe', 'raft.exe',
-  'borderlands2.exe', 'thehuntercotw_f.exe', 'acs.exe', 'oblivity.exe', 'geometrydash.exe',
-  'worldoftanks.exe', 'worldofwarships.exe', 'fortniteclient-win64-shipping.exe',
-  'r5apex.exe', 'tslgame.exe',
-  'discord.exe', 'chrome.exe', 'msedge.exe', 'firefox.exe', 'opera.exe', 'opera_gx.exe', 'brave.exe', 'vivaldi.exe', 'telegram.exe', 'whatsapp.exe'
-]);
+const FOCUS_CATEGORY_EXES = {
+  discord: ['discord.exe'],
+  spotify: ['spotify.exe'],
+  browsers: ['chrome.exe', 'msedge.exe', 'firefox.exe', 'opera.exe', 'opera_gx.exe', 'brave.exe', 'vivaldi.exe'],
+  games: [
+    'steam.exe', 'steamwebhelper.exe', 'epicgameslauncher.exe', 'epicwebhelper.exe',
+    'riotclientservices.exe', 'valorant.exe', 'valorant-win64-shipping.exe', 'leagueclient.exe',
+    'battle.net.exe', 'eadesktop.exe', 'ubisoftconnect.exe',
+    'cs2.exe', 'csgo.exe', 'forzahorizon5.exe', 'forzahorizon4.exe', 'rocketleague.exe',
+    'eurotrucks2.exe', 'dirtrally.exe', 'dirtrally2.exe', 'cyberpunk2077.exe', 'witcher3.exe',
+    'gta5.exe', 'gtav.exe', 'playgtav.exe', 'minecraft.windows.exe', 'minecraftlauncher.exe',
+    'robloxplayerbeta.exe', 'robloxstudiobeta.exe', 'among us.exe', 'raft.exe',
+    'borderlands2.exe', 'thehuntercotw_f.exe', 'acs.exe', 'oblivity.exe', 'geometrydash.exe',
+    'worldoftanks.exe', 'worldofwarships.exe', 'fortniteclient-win64-shipping.exe',
+    'r5apex.exe', 'tslgame.exe'
+  ],
+  other: ['telegram.exe', 'whatsapp.exe']
+};
+
+function getCurrentlyBlockedExes() {
+  const blocked = new Set(FOCUS_CATEGORY_EXES.other);
+  for (const [key, list] of Object.entries(FOCUS_CATEGORY_EXES)) {
+    if (key === 'other') continue;
+    if (!focusAllowedKeys.has(key)) {
+      for (const exe of list) blocked.add(exe);
+    }
+  }
+  return blocked;
+}
 
 function getFocusStatePayload() {
   const remainingSec = focusActive ? Math.max(0, Math.ceil((focusEndTime - Date.now()) / 1000)) : 0;
@@ -1681,6 +1698,7 @@ function launchClipchamp() {
 
 function runFocusProcessBlocker() {
   if (!focusActive) return;
+  const blockedSet = getCurrentlyBlockedExes();
   exec('tasklist /NH /FO CSV', { windowsHide: true }, (err, stdout) => {
     if (err || !stdout || !focusActive) return;
     const seen = new Set();
@@ -1691,7 +1709,7 @@ function runFocusProcessBlocker() {
       if (!m) continue;
       const procName = m[1];
       const lower = procName.toLowerCase();
-      if (FOCUS_BLOCKED_EXES.has(lower) && !seen.has(lower)) {
+      if (blockedSet.has(lower) && !seen.has(lower)) {
         seen.add(lower);
         exec(`taskkill /F /IM "${procName}"`, { windowsHide: true }, (kErr) => {
           if (!kErr) {
@@ -1723,6 +1741,9 @@ function stopFocusModeInternal() {
 ipcMain.handle('focus-start', async (_event, opts = {}) => {
   const durationSec = Math.max(5, Math.min(43200, parseInt(opts.durationSec || 1500, 10)));
   focusAlwaysShow = !!opts.alwaysShowPill;
+  if (Array.isArray(opts.allowedApps)) {
+    focusAllowedKeys = new Set(opts.allowedApps);
+  }
   focusTotalSec = durationSec;
   focusEndTime = Date.now() + durationSec * 1000;
   focusActive = true;
@@ -1732,7 +1753,9 @@ ipcMain.handle('focus-start', async (_event, opts = {}) => {
 
   createOrShowFocusPill();
   broadcastFocusState();
-  launchClipchamp();
+  if (focusAllowedKeys.has('clipchamp')) {
+    launchClipchamp();
+  }
   runFocusProcessBlocker();
 
   focusTimerInterval = setInterval(() => {
@@ -1764,6 +1787,12 @@ ipcMain.handle('focus-get-state', async () => {
 ipcMain.on('focus-set-always-show', (_event, val) => {
   focusAlwaysShow = !!val;
   broadcastFocusState();
+});
+
+ipcMain.on('focus-set-allowed', (_event, apps) => {
+  if (Array.isArray(apps)) {
+    focusAllowedKeys = new Set(apps);
+  }
 });
 
 ipcMain.on('focus-pill-expanded', (_event, expanded) => {

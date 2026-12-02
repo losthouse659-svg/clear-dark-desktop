@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('api', {
   stopFocusMode: () => ipcRenderer.invoke('focus-stop'),
   getFocusState: () => ipcRenderer.invoke('focus-get-state'),
   setFocusAlwaysShow: (val) => ipcRenderer.send('focus-set-always-show', val),
+  setFocusAllowedApps: (apps) => ipcRenderer.send('focus-set-allowed', apps),
   onFocusState: (callback) => ipcRenderer.on('focus-state-update', (_event, data) => callback(data)),
   onFocusBlockedNotice: (callback) => ipcRenderer.on('focus-blocked-notice', (_event, appName) => callback(appName)),
   setFocusPillExpanded: (expanded) => ipcRenderer.send('focus-pill-expanded', expanded)
