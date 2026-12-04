@@ -259,6 +259,10 @@ async function applyAppLanguage(lang) {
   if (langLabelEl && langObj) {
     langLabelEl.textContent = `${langObj.flag} ${langObj.native}`;
   }
+  const wmmLangLabelEl = document.getElementById('wmmCurrentLangLabel');
+  if (wmmLangLabelEl && langObj) {
+    wmmLangLabelEl.textContent = `${langObj.flag} ${langObj.native}`;
+  }
 
   const labelMap = isEn ? {
     snow: 'Winter / Snow',
@@ -3006,6 +3010,13 @@ function initWinterSettingsModal() {
       if (typeof window.openLanguageSetup === 'function') window.openLanguageSetup(true);
     });
   }
+  const wmmLangBtn = document.getElementById('wmmBtnOpenLanguage');
+  if (wmmLangBtn) {
+    wmmLangBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+      if (typeof window.openLanguageSetup === 'function') window.openLanguageSetup(true);
+    });
+  }
 
   function updateFpsFreeUI() {
     if (toggleFpsFree) toggleFpsFree.checked = isFpsFree;
@@ -3264,6 +3275,13 @@ function initWinterMainMenu() {
   const btnLangFromSettings = document.getElementById('btnOpenLanguageFromSettings');
   if (btnLangFromSettings) {
     btnLangFromSettings.addEventListener('click', () => {
+      modal.style.display = 'none';
+      if (typeof window.openLanguageSetup === 'function') window.openLanguageSetup(true);
+    });
+  }
+  const wmmLangBtn = document.getElementById('wmmBtnOpenLanguage');
+  if (wmmLangBtn) {
+    wmmLangBtn.addEventListener('click', () => {
       modal.style.display = 'none';
       if (typeof window.openLanguageSetup === 'function') window.openLanguageSetup(true);
     });
