@@ -16,9 +16,9 @@ Open-source OLED dark glassmorphism desktop replacement, live atmospheric weathe
 | :---: | :---: |
 | ![Steam 3D Coverflow Hub](assets/preview_steam.png) | ![Downloads Monitor](assets/preview_downloads.png) |
 
-| First-Run Zero-Config Onboarding (EN / CS) |
-| :---: |
-| ![First-Run Language Setup](assets/preview_setup.png) |
+| Live Snow & Physical Accumulation | First-Run Zero-Config Onboarding (EN / CS) |
+| :---: | :---: |
+| ![Live Snow Weather Engine](assets/preview_snow.png) | ![First-Run Language Setup](assets/preview_setup.png) |
 
 ## Zero-Config First-Run Setup
 
