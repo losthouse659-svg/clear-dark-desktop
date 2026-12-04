@@ -130,15 +130,135 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudioVisualizer();
 });
 
-window.openLanguageSetup = () => {
+const ALL_APP_LANGUAGES = [
+  { code: 'en', flag: '🇬🇧', native: 'English', en: 'English' },
+  { code: 'cs', flag: '🇨🇿', native: 'Čeština', en: 'Czech' },
+  { code: 'es', flag: '🇪🇸', native: 'Español', en: 'Spanish' },
+  { code: 'de', flag: '🇩🇪', native: 'Deutsch', en: 'German' },
+  { code: 'fr', flag: '🇫🇷', native: 'Français', en: 'French' },
+  { code: 'it', flag: '🇮🇹', native: 'Italiano', en: 'Italian' },
+  { code: 'pt', flag: '🇵🇹', native: 'Português', en: 'Portuguese' },
+  { code: 'pl', flag: '🇵🇱', native: 'Polski', en: 'Polish' },
+  { code: 'sk', flag: '🇸🇰', native: 'Slovenčina', en: 'Slovak' },
+  { code: 'uk', flag: '🇺🇦', native: 'Українська', en: 'Ukrainian' },
+  { code: 'ja', flag: '🇯🇵', native: '日本語', en: 'Japanese' },
+  { code: 'ko', flag: '🇰🇷', native: '한국어', en: 'Korean' },
+  { code: 'zh-CN', flag: '🇨🇳', native: '简体中文', en: 'Chinese (Simplified)' },
+  { code: 'zh-TW', flag: '🇹🇼', native: '繁體中文', en: 'Chinese (Traditional)' },
+  { code: 'nl', flag: '🇳🇱', native: 'Nederlands', en: 'Dutch' },
+  { code: 'sv', flag: '🇸🇪', native: 'Svenska', en: 'Swedish' },
+  { code: 'no', flag: '🇳🇴', native: 'Norsk', en: 'Norwegian' },
+  { code: 'da', flag: '🇩🇰', native: 'Dansk', en: 'Danish' },
+  { code: 'fi', flag: '🇫🇮', native: 'Suomi', en: 'Finnish' },
+  { code: 'tr', flag: '🇹🇷', native: 'Türkçe', en: 'Turkish' },
+  { code: 'ar', flag: '🇸🇦', native: 'العربية', en: 'Arabic' },
+  { code: 'hi', flag: '🇮🇳', native: 'हिन्दी', en: 'Hindi' },
+  { code: 'ru', flag: '🇷🇺', native: 'Русский', en: 'Russian' },
+  { code: 'el', flag: '🇬🇷', native: 'Ελληνικά', en: 'Greek' },
+  { code: 'ro', flag: '🇷🇴', native: 'Română', en: 'Romanian' },
+  { code: 'hu', flag: '🇭🇺', native: 'Magyar', en: 'Hungarian' },
+  { code: 'bg', flag: '🇧🇬', native: 'Български', en: 'Bulgarian' },
+  { code: 'hr', flag: '🇭🇷', native: 'Hrvatski', en: 'Croatian' },
+  { code: 'sr', flag: '🇷🇸', native: 'Српски', en: 'Serbian' },
+  { code: 'sl', flag: '🇸🇮', native: 'Slovenščina', en: 'Slovenian' },
+  { code: 'vi', flag: '🇻🇳', native: 'Tiếng Việt', en: 'Vietnamese' },
+  { code: 'th', flag: '🇹🇭', native: 'ไทย', en: 'Thai' },
+  { code: 'id', flag: '🇮🇩', native: 'Bahasa Indonesia', en: 'Indonesian' },
+  { code: 'ms', flag: '🇲🇾', native: 'Bahasa Melayu', en: 'Malay' },
+  { code: 'he', flag: '🇮🇱', native: 'עברית', en: 'Hebrew' },
+  { code: 'ca', flag: '🇪🇸', native: 'Català', en: 'Catalan' },
+  { code: 'lt', flag: '🇱🇹', native: 'Lietuvių', en: 'Lithuanian' },
+  { code: 'lv', flag: '🇱🇻', native: 'Latviešu', en: 'Latvian' },
+  { code: 'et', flag: '🇪🇪', native: 'Eesti', en: 'Estonian' },
+  { code: 'ga', flag: '🇮🇪', native: 'Gaeilge', en: 'Irish' },
+  { code: 'is', flag: '🇮🇸', native: 'Íslenska', en: 'Icelandic' },
+  { code: 'fa', flag: '🇮🇷', native: 'فارسی', en: 'Persian' },
+  { code: 'bn', flag: '🇧🇩', native: 'বাংলা', en: 'Bengali' },
+  { code: 'ta', flag: '🇮🇳', native: 'தமிழ்', en: 'Tamil' },
+  { code: 'te', flag: '🇮🇳', native: 'తెలుగు', en: 'Telugu' },
+  { code: 'ur', flag: '🇵🇰', native: 'اردو', en: 'Urdu' },
+  { code: 'sw', flag: '🇰🇪', native: 'Kiswahili', en: 'Swahili' },
+  { code: 'tl', flag: '🇵🇭', native: 'Filipino', en: 'Filipino' },
+  { code: 'af', flag: '🇿🇦', native: 'Afrikaans', en: 'Afrikaans' },
+  { code: 'sq', flag: '🇦🇱', native: 'Shqip', en: 'Albanian' },
+  { code: 'ka', flag: '🇬🇪', native: 'ქართული', en: 'Georgian' },
+  { code: 'hy', flag: '🇦🇲', native: 'Հայերեն', en: 'Armenian' },
+  { code: 'kk', flag: '🇰🇿', native: 'Қазақша', en: 'Kazakh' },
+  { code: 'az', flag: '🇦🇿', native: 'Azərbaycanca', en: 'Azerbaijani' }
+];
+window.ALL_APP_LANGUAGES = ALL_APP_LANGUAGES;
+
+const I18N_SKIP_EXACT = new Set([
+  'Steam', 'Spotify', 'Comet', 'Clipchamp', 'Antigravity', 'Discord',
+  'Clear Dark Desktop', 'OLED', 'FPS', 'CPU', 'RAM', 'GPU', 'MB/s', 'KB/s'
+]);
+
+function shouldTranslateString(str) {
+  if (!str) return false;
+  const trimmed = str.trim();
+  if (trimmed.length < 2) return false;
+  if (I18N_SKIP_EXACT.has(trimmed)) return false;
+  if (/^[\d\s:.,/%°+\-–—|·•✕✓✗⚡❄️🎄🧊🎮📥⏱️🌐🌍]+$/.test(trimmed)) return false;
+  if (!/\p{L}/u.test(trimmed)) return false;
+  return true;
+}
+
+function collectTranslatableTargets() {
+  const targets = [];
+  const skipSelector = '#languageSetupModal, .dot-text-banner, #clockTime, #clockDate, #focusCountdownDisplay, #focusBreakdownDisplay, #mediaTitle, #mediaArtist, .ws-val, script, style, svg';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(skipSelector)) continue;
+    if (node._cdOrigText === undefined) {
+      node._cdOrigText = node.nodeValue;
+    }
+    const orig = node._cdOrigText;
+    if (shouldTranslateString(orig)) {
+      const trimmed = orig.trim();
+      const lead = orig.slice(0, orig.indexOf(trimmed));
+      const trail = orig.slice(orig.indexOf(trimmed) + trimmed.length);
+      targets.push({ type: 'text', node, key: trimmed, lead, trail });
+    }
+  }
+
+  document.querySelectorAll('input[placeholder], [title]').forEach(el => {
+    if (el.closest('#languageSetupModal')) return;
+    if (el.hasAttribute('placeholder')) {
+      if (el._cdOrigPlaceholder === undefined) el._cdOrigPlaceholder = el.getAttribute('placeholder') || '';
+      const p = el._cdOrigPlaceholder.trim();
+      if (shouldTranslateString(p)) targets.push({ type: 'attr', el, attr: 'placeholder', key: p });
+    }
+    if (el.hasAttribute('title')) {
+      if (el._cdOrigTitle === undefined) el._cdOrigTitle = el.getAttribute('title') || '';
+      const t = el._cdOrigTitle.trim();
+      if (shouldTranslateString(t)) targets.push({ type: 'attr', el, attr: 'title', key: t });
+    }
+  });
+  return targets;
+}
+
+window.openLanguageSetup = (allowClose = true) => {
   const modal = document.getElementById('languageSetupModal');
+  const closeBtn = document.getElementById('btnCloseLangModal');
+  const statusEl = document.getElementById('langSetupStatus');
+  if (statusEl) statusEl.textContent = '';
+  if (closeBtn) closeBtn.style.display = allowClose ? 'block' : 'none';
   if (modal) modal.style.display = 'flex';
 };
 
-function applyAppLanguage(lang) {
-  const isEn = (lang === 'en');
-  try { localStorage.setItem('clear_dark_app_lang', isEn ? 'en' : 'cs'); } catch {}
-  document.documentElement.lang = isEn ? 'en' : 'cs';
+async function applyAppLanguage(lang) {
+  const langCode = lang || 'en';
+  const isEn = (langCode === 'en');
+  try { localStorage.setItem('clear_dark_app_lang', langCode); } catch {}
+  document.documentElement.lang = langCode;
+
+  const langObj = ALL_APP_LANGUAGES.find(l => l.code === langCode);
+  const langLabelEl = document.getElementById('wsCurrentLangLabel');
+  if (langLabelEl && langObj) {
+    langLabelEl.textContent = `${langObj.flag} ${langObj.native}`;
+  }
 
   const labelMap = isEn ? {
     snow: 'Winter / Snow',
@@ -188,36 +308,117 @@ function applyAppLanguage(lang) {
   };
   setBtnText('btnOpenWinterSettings', 'Nastavení', 'Settings');
   setBtnText('btnWallpaper', 'Tapeta', 'Wallpaper');
+
+  // Auto-translate full DOM via local cache + internet API
+  const targets = collectTranslatableTargets();
+  let dict = {};
+  try {
+    const lsRaw = localStorage.getItem(`clear_dark_i18n_${langCode}`);
+    if (lsRaw) dict = JSON.parse(lsRaw) || {};
+  } catch {}
+
+  if (window.api && window.api.loadI18nCache) {
+    try {
+      const diskDict = await window.api.loadI18nCache(langCode);
+      if (diskDict && typeof diskDict === 'object') {
+        dict = { ...diskDict, ...dict };
+      }
+    } catch {}
+  }
+
+  const missing = Array.from(new Set(targets.map(t => t.key).filter(k => !dict[k])));
+  if (missing.length > 0 && window.api && window.api.translateTexts) {
+    try {
+      const updated = await window.api.translateTexts(langCode, missing);
+      if (updated && typeof updated === 'object') {
+        dict = { ...dict, ...updated };
+      }
+    } catch {}
+  }
+
+  try {
+    localStorage.setItem(`clear_dark_i18n_${langCode}`, JSON.stringify(dict));
+  } catch {}
+  if (window.api && window.api.saveI18nCache) {
+    try { window.api.saveI18nCache(langCode, dict); } catch {}
+  }
+
+  targets.forEach(t => {
+    const translated = dict[t.key];
+    if (!translated) return;
+    if (t.type === 'text') {
+      t.node.nodeValue = `${t.lead}${translated}${t.trail}`;
+    } else if (t.type === 'attr') {
+      t.el.setAttribute(t.attr, translated);
+    }
+  });
 }
 window.applyAppLanguage = applyAppLanguage;
 
 function initLanguageSetup() {
   const modal = document.getElementById('languageSetupModal');
-  const btnCs = document.getElementById('btnSelectLangCs');
-  const btnEn = document.getElementById('btnSelectLangEn');
+  const grid = document.getElementById('langGridContainer');
+  const searchInput = document.getElementById('langSearchInput');
+  const closeBtn = document.getElementById('btnCloseLangModal');
+  const statusEl = document.getElementById('langSetupStatus');
 
   let savedLang = null;
   try { savedLang = localStorage.getItem('clear_dark_app_lang'); } catch {}
 
-  if (savedLang === 'en' || savedLang === 'cs') {
-    applyAppLanguage(savedLang);
-  } else if (modal) {
-    modal.style.display = 'flex';
-  }
-
-  const finishFirstRun = async (lang) => {
-    applyAppLanguage(lang);
-    if (window.api && window.api.completeFirstRunSetup) {
-      try { await window.api.completeFirstRunSetup(lang); } catch {}
-    }
-    if (modal) modal.style.display = 'none';
+  const renderLanguageGrid = (filter = '') => {
+    if (!grid) return;
+    const q = filter.trim().toLowerCase();
+    const activeLang = (() => { try { return localStorage.getItem('clear_dark_app_lang'); } catch { return null; } })();
+    const filtered = ALL_APP_LANGUAGES.filter(l =>
+      !q || l.native.toLowerCase().includes(q) || l.en.toLowerCase().includes(q) || l.code.toLowerCase().includes(q)
+    );
+    grid.innerHTML = '';
+    filtered.forEach(l => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = activeLang === l.code;
+      btn.style.cssText = `cursor:pointer; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:13px; background:${isSelected ? 'rgba(0,215,255,0.18)' : 'rgba(20,30,48,0.88)'}; border:1px solid ${isSelected ? 'rgba(0,215,255,0.85)' : 'rgba(255,255,255,0.10)'}; color:#ffffff; text-align:left; transition:all 0.16s;`;
+      btn.innerHTML = `<span style="font-size:20px; line-height:1;">${l.flag}</span><span style="min-width:0;"><div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${l.native}</div><div style="font-size:10.5px; color:#8fa8c8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${l.en}</div></span>`;
+      btn.addEventListener('mouseenter', () => { btn.style.borderColor = 'rgba(0,215,255,0.85)'; btn.style.transform = 'translateY(-1px)'; });
+      btn.addEventListener('mouseleave', () => { btn.style.borderColor = isSelected ? 'rgba(0,215,255,0.85)' : 'rgba(255,255,255,0.10)'; btn.style.transform = 'none'; });
+      btn.addEventListener('click', async () => {
+        if (statusEl) statusEl.textContent = `Translating interface to ${l.native} (${l.en}) & saving offline...`;
+        await applyAppLanguage(l.code);
+        if (window.api && window.api.completeFirstRunSetup) {
+          try { await window.api.completeFirstRunSetup(l.code); } catch {}
+        }
+        renderLanguageGrid(searchInput ? searchInput.value : '');
+        if (statusEl) statusEl.textContent = `✓ Saved ${l.native}`;
+        setTimeout(() => {
+          if (modal) modal.style.display = 'none';
+          if (statusEl) statusEl.textContent = '';
+        }, 350);
+      });
+      grid.appendChild(btn);
+    });
   };
 
-  if (btnCs) {
-    btnCs.addEventListener('click', () => finishFirstRun('cs'));
+  if (searchInput) {
+    searchInput.addEventListener('mousedown', () => {
+      if (window.api && window.api.focusDesktopInput) window.api.focusDesktopInput();
+      setTimeout(() => searchInput.focus(), 35);
+    });
+    searchInput.addEventListener('input', () => renderLanguageGrid(searchInput.value));
   }
-  if (btnEn) {
-    btnEn.addEventListener('click', () => finishFirstRun('en'));
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (modal) modal.style.display = 'none';
+    });
+  }
+
+  renderLanguageGrid('');
+
+  if (savedLang && ALL_APP_LANGUAGES.some(l => l.code === savedLang)) {
+    applyAppLanguage(savedLang);
+  } else if (modal) {
+    if (closeBtn) closeBtn.style.display = 'none';
+    modal.style.display = 'flex';
   }
 }
 
@@ -2798,6 +2999,14 @@ function initWinterSettingsModal() {
 
   if (!modal) return;
 
+  const btnLangFromSettings = document.getElementById('btnOpenLanguageFromSettings');
+  if (btnLangFromSettings) {
+    btnLangFromSettings.addEventListener('click', () => {
+      modal.style.display = 'none';
+      if (typeof window.openLanguageSetup === 'function') window.openLanguageSetup(true);
+    });
+  }
+
   function updateFpsFreeUI() {
     if (toggleFpsFree) toggleFpsFree.checked = isFpsFree;
     if (badgeFpsFree) {
@@ -3051,6 +3260,14 @@ function initWinterMainMenu() {
   const btnBottomClose = document.getElementById('btnWinterMainMenuBottomClose');
 
   if (!modal) return;
+
+  const btnLangFromSettings = document.getElementById('btnOpenLanguageFromSettings');
+  if (btnLangFromSettings) {
+    btnLangFromSettings.addEventListener('click', () => {
+      modal.style.display = 'none';
+      if (typeof window.openLanguageSetup === 'function') window.openLanguageSetup(true);
+    });
+  }
 
   // Sound helper
   const playSfx = (fn) => {

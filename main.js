@@ -209,6 +209,64 @@ function startSpotifyHttpBridge() {
       return;
     }
 
+    if (req.method === 'GET' && req.url.startsWith('/record-demo')) {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:45789');
+      const outPath = parsedUrl.searchParams.get('path') || path.join(__dirname, 'assets', 'clear_dark_desktop_demo.mp4');
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        res.writeHead(500);
+        res.end('No window');
+        return;
+      }
+      (async () => {
+        try {
+          const { spawn } = require('child_process');
+          const ffmpeg = spawn('ffmpeg', [
+            '-y', '-f', 'image2pipe', '-vcodec', 'png', '-r', '20', '-i', '-',
+            '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', outPath
+          ], { stdio: ['pipe', 'ignore', 'pipe'] });
+
+          let ffErr = '';
+          ffmpeg.stderr.on('data', d => { ffErr += d.toString(); });
+
+          const prevMode = await mainWindow.webContents.executeJavaScript(`typeof currentWeatherMode !== 'undefined' ? currentWeatherMode : 'partlyCloudy'`);
+          await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('home');`);
+
+          const totalFrames = 360; // 18 seconds at 20fps
+          for (let i = 0; i < totalFrames; i++) {
+            const t0 = Date.now();
+            if (i === 50) {
+              await mainWindow.webContents.executeJavaScript(`document.querySelector('.ws-weather-chip[data-weather-mode="snow"]')?.click();`);
+            } else if (i === 140) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('focus');`);
+            } else if (i === 220) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('steam');`);
+            } else if (i === 280) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('downloads');`);
+            } else if (i === 330) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('home'); document.querySelector('.ws-weather-chip[data-weather-mode="${prevMode}"]')?.click();`);
+            }
+            const img = await mainWindow.webContents.capturePage();
+            const ok = ffmpeg.stdin.write(img.toPNG());
+            if (!ok) await new Promise(r => ffmpeg.stdin.once('drain', r));
+            const wait = 50 - (Date.now() - t0);
+            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+          }
+
+          ffmpeg.stdin.end();
+          await new Promise((resolve, reject) => {
+            ffmpeg.on('close', code => code === 0 ? resolve() : reject(new Error(ffErr.slice(-500))));
+          });
+
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'ok', path: outPath }));
+        } catch (err) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+      })();
+      return;
+    }
+
     if (req.method === 'GET' && req.url.startsWith('/capture-page')) {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:45789');
       const outPath = parsedUrl.searchParams.get('path');
@@ -336,6 +394,64 @@ function startSpotifyHttpBridge() {
           res.end(JSON.stringify({ error: err.message }));
         });
       }
+      return;
+    }
+
+    if (req.method === 'GET' && req.url.startsWith('/record-demo')) {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:45789');
+      const outPath = parsedUrl.searchParams.get('path') || path.join(__dirname, 'assets', 'clear_dark_desktop_demo.mp4');
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        res.writeHead(500);
+        res.end('No window');
+        return;
+      }
+      (async () => {
+        try {
+          const { spawn } = require('child_process');
+          const ffmpeg = spawn('ffmpeg', [
+            '-y', '-f', 'image2pipe', '-vcodec', 'png', '-r', '20', '-i', '-',
+            '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', outPath
+          ], { stdio: ['pipe', 'ignore', 'pipe'] });
+
+          let ffErr = '';
+          ffmpeg.stderr.on('data', d => { ffErr += d.toString(); });
+
+          const prevMode = await mainWindow.webContents.executeJavaScript(`typeof currentWeatherMode !== 'undefined' ? currentWeatherMode : 'partlyCloudy'`);
+          await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('home');`);
+
+          const totalFrames = 360; // 18 seconds at 20fps
+          for (let i = 0; i < totalFrames; i++) {
+            const t0 = Date.now();
+            if (i === 50) {
+              await mainWindow.webContents.executeJavaScript(`document.querySelector('.ws-weather-chip[data-weather-mode="snow"]')?.click();`);
+            } else if (i === 140) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('focus');`);
+            } else if (i === 220) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('steam');`);
+            } else if (i === 280) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('downloads');`);
+            } else if (i === 330) {
+              await mainWindow.webContents.executeJavaScript(`if (typeof switchMode === 'function') switchMode('home'); document.querySelector('.ws-weather-chip[data-weather-mode="${prevMode}"]')?.click();`);
+            }
+            const img = await mainWindow.webContents.capturePage();
+            const ok = ffmpeg.stdin.write(img.toPNG());
+            if (!ok) await new Promise(r => ffmpeg.stdin.once('drain', r));
+            const wait = 50 - (Date.now() - t0);
+            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+          }
+
+          ffmpeg.stdin.end();
+          await new Promise((resolve, reject) => {
+            ffmpeg.on('close', code => code === 0 ? resolve() : reject(new Error(ffErr.slice(-500))));
+          });
+
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'ok', path: outPath }));
+        } catch (err) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+      })();
       return;
     }
 
@@ -1642,6 +1758,140 @@ ipcMain.handle('complete-first-run-setup', async (_event, lang) => {
   startBackgroundWatchdog();
 
   return { success: true, autoStart: true, alwaysBackground: true };
+});
+
+function httpGetJson(urlStr) {
+  const https = require('https');
+  return new Promise((resolve, reject) => {
+    const req = https.get(urlStr, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ClearDarkDesktop/1.0' },
+      timeout: 8000
+    }, (res) => {
+      let data = '';
+      res.on('data', chunk => { data += chunk; });
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(new Error('Request timeout')); });
+  });
+}
+
+ipcMain.handle('load-i18n-cache', async (_event, lang) => {
+  try {
+    const safeLang = String(lang || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeLang) return {};
+    const filePath = path.join(app.getPath('userData'), 'i18n', `${safeLang}.json`);
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    }
+  } catch {}
+  return {};
+});
+
+ipcMain.handle('save-i18n-cache', async (_event, { lang, dict }) => {
+  try {
+    const safeLang = String(lang || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeLang || !dict || typeof dict !== 'object') return false;
+    const dir = path.join(app.getPath('userData'), 'i18n');
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const filePath = path.join(dir, `${safeLang}.json`);
+    fs.writeFileSync(filePath, JSON.stringify(dict, null, 2), 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+});
+
+ipcMain.handle('translate-texts', async (_event, { targetLang, texts }) => {
+  const safeLang = String(targetLang || '').trim();
+  if (!safeLang || !Array.isArray(texts) || texts.length === 0) return {};
+
+  const dir = path.join(app.getPath('userData'), 'i18n');
+  const filePath = path.join(dir, `${safeLang.replace(/[^a-zA-Z0-9_-]/g, '')}.json`);
+  let existing = {};
+  try {
+    if (fs.existsSync(filePath)) existing = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {}
+
+  const uniqueMissing = Array.from(new Set(texts.filter(t => typeof t === 'string' && t.trim().length > 0 && !existing[t])));
+  if (uniqueMissing.length === 0) return existing;
+
+  const SEP = '\n[[[CD_SEP_99]]]\n';
+  const chunks = [];
+  let current = [];
+  let curLen = 0;
+  for (const t of uniqueMissing) {
+    if (current.length >= 18 || curLen + t.length > 1400) {
+      if (current.length) chunks.push(current);
+      current = [t];
+      curLen = t.length;
+    } else {
+      current.push(t);
+      curLen += t.length + SEP.length;
+    }
+  }
+  if (current.length) chunks.push(current);
+
+  for (const chunk of chunks) {
+    const joined = chunk.join(SEP);
+    let translatedParts = null;
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(safeLang)}&dt=t&q=${encodeURIComponent(joined)}`;
+      const json = await httpGetJson(url);
+      if (Array.isArray(json) && Array.isArray(json[0])) {
+        const fullTranslated = json[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('');
+        const parts = fullTranslated.split(/\[\[\[\s*CD_SEP_99\s*\]\]\]/i);
+        if (parts.length === chunk.length) {
+          translatedParts = parts.map(p => p.trim());
+        }
+      }
+    } catch (e) {
+      log(`GTX batch translate failed (${safeLang}): ${e.message}`);
+    }
+
+    if (!translatedParts) {
+      // Fallback per item via GTX or MyMemory
+      translatedParts = [];
+      for (const item of chunk) {
+        let out = item;
+        try {
+          const u1 = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(safeLang)}&dt=t&q=${encodeURIComponent(item)}`;
+          const j1 = await httpGetJson(u1);
+          if (Array.isArray(j1) && Array.isArray(j1[0])) {
+            out = j1[0].map(s => (s && s[0]) ? s[0] : '').join('').trim() || item;
+          }
+        } catch {
+          try {
+            const u2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(item)}&langpair=en|${encodeURIComponent(safeLang)}`;
+            const j2 = await httpGetJson(u2);
+            if (j2 && j2.responseData && j2.responseData.translatedText) {
+              out = j2.responseData.translatedText;
+            }
+          } catch {}
+        }
+        translatedParts.push(out);
+      }
+    }
+
+    for (let i = 0; i < chunk.length; i++) {
+      if (translatedParts[i]) {
+        existing[chunk[i]] = translatedParts[i];
+      }
+    }
+  }
+
+  try {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(filePath, JSON.stringify(existing, null, 2), 'utf8');
+  } catch {}
+
+  return existing;
 });
 
 // ============================================================================

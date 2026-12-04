@@ -493,6 +493,20 @@
       </div>
       
       <div class="winter-settings-body">
+        <!-- Language Selection Row -->
+        <div class="ws-setting-row">
+          <div class="ws-label-row">
+            <span class="ws-label">🌐 Language / Jazyk</span>
+            <span class="ws-val" id="wsCurrentLangLabel">English</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" id="btnOpenLanguageFromSettings" style="flex:1; cursor:pointer; padding:9px 14px; border-radius:10px; border:1px solid rgba(0,215,255,0.45); background:rgba(0,215,255,0.12); color:#e6f9ff; font-weight:700; font-size:12.5px; transition:all 0.2s;">
+              🌍 Choose from All Languages (Auto-Translate)
+            </button>
+          </div>
+          <div class="ws-subtext">Translates the entire interface online &amp; saves offline automatically</div>
+        </div>
+
         <!-- Snow Intensity Slider -->
         <div class="ws-setting-row">
           <div class="ws-label-row">
@@ -1300,26 +1314,19 @@
   </div>
 
   <!-- ====================================================================
-       FIRST-RUN LANGUAGE SETUP MODAL
+       FIRST-RUN & GLOBAL LANGUAGE SETUP MODAL (ALL LANGUAGES + AUTO-TRANSLATE)
        ==================================================================== -->
   <div id="languageSetupModal" style="display:none; position:fixed; inset:0; z-index:20000; background:rgba(6, 9, 15, 0.88); backdrop-filter:blur(22px); align-items:center; justify-content:center;">
-    <div style="width:490px; max-width:92vw; background:rgba(12, 17, 28, 0.96); border:1px solid rgba(0, 215, 255, 0.38); border-radius:24px; padding:30px; box-shadow:0 28px 70px rgba(0,0,0,0.72), 0 0 40px rgba(0,215,255,0.14); text-align:center; color:#e6f4ff; font-family:inherit;">
-      <div style="font-size:11px; letter-spacing:2.4px; color:#5ce1ff; font-weight:800; margin-bottom:10px;">CLEAR DARK DESKTOP · FIRST-RUN SETUP</div>
-      <h2 style="margin:0 0 10px 0; font-size:24px; font-weight:800; color:#ffffff;">Choose Your Language</h2>
-      <p style="margin:0 0 22px 0; font-size:13px; line-height:1.5; color:#96b0d0;">Select your preferred interface language. Auto-start on Windows boot and always-in-background desktop mode will be configured automatically.</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-        <button id="btnSelectLangEn" type="button" onmouseover="this.style.borderColor='rgba(0,215,255,0.85)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(0,215,255,0.35)';this.style.transform='none'" style="cursor:pointer; background:rgba(20, 30, 48, 0.9); border:1px solid rgba(0, 215, 255, 0.35); border-radius:16px; padding:20px 14px; color:#ffffff; transition:all 0.2s;">
-          <div style="font-size:28px; margin-bottom:6px;">🇬🇧</div>
-          <div style="font-size:15px; font-weight:700;">English</div>
-          <div style="font-size:11px; color:#8fa8c8; margin-top:4px;">English interface</div>
-        </button>
-        <button id="btnSelectLangCs" type="button" onmouseover="this.style.borderColor='rgba(0,215,255,0.85)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(0,215,255,0.35)';this.style.transform='none'" style="cursor:pointer; background:rgba(20, 30, 48, 0.9); border:1px solid rgba(0, 215, 255, 0.35); border-radius:16px; padding:20px 14px; color:#ffffff; transition:all 0.2s;">
-          <div style="font-size:28px; margin-bottom:6px;">🇨🇿</div>
-          <div style="font-size:15px; font-weight:700;">Čeština</div>
-          <div style="font-size:11px; color:#8fa8c8; margin-top:4px;">Czech interface</div>
-        </button>
-      </div>
-      <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); font-size:11px; color:#6f88a8; display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+    <div style="width:680px; max-width:94vw; max-height:88vh; display:flex; flex-direction:column; background:rgba(12, 17, 28, 0.96); border:1px solid rgba(0, 215, 255, 0.38); border-radius:24px; padding:26px 28px; box-shadow:0 28px 70px rgba(0,0,0,0.75), 0 0 40px rgba(0,215,255,0.14); text-align:center; color:#e6f4ff; font-family:inherit; position:relative;">
+      <button id="btnCloseLangModal" type="button" title="Close" style="display:none; position:absolute; top:16px; right:18px; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.06); color:#cfe6ff; cursor:pointer; font-size:14px;">✕</button>
+      <div style="font-size:11px; letter-spacing:2.4px; color:#5ce1ff; font-weight:800; margin-bottom:8px;">CLEAR DARK DESKTOP · LANGUAGE SETUP</div>
+      <h2 style="margin:0 0 8px 0; font-size:23px; font-weight:800; color:#ffffff;">Choose Your Language</h2>
+      <p style="margin:0 0 14px 0; font-size:12.5px; line-height:1.45; color:#96b0d0;">Pick any language below — the entire interface translates automatically via internet and saves locally for instant offline use. Auto-start &amp; background desktop mode configure automatically.</p>
+      <input id="langSearchInput" type="text" placeholder="Search language (e.g. Español, Spanish, Deutsch, 日本語, Polski...)" style="width:100%; box-sizing:border-box; padding:11px 14px; margin-bottom:14px; border-radius:12px; border:1px solid rgba(0,215,255,0.3); background:rgba(7,11,20,0.85); color:#ffffff; font-size:13px; outline:none; user-select:text; -webkit-user-select:text;" />
+      <div id="langGridContainer" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:10px; overflow-y:auto; max-height:360px; padding-right:4px; text-align:left;"></div>
+      <div id="langSetupStatus" style="margin-top:12px; font-size:12px; color:#5ce1ff; min-height:18px; font-weight:600;"></div>
+      <div style="margin-top:10px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08); font-size:11px; color:#6f88a8; display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+        <span>✓ Auto-Translate &amp; Offline Cache</span>
         <span>✓ Auto-Start with Windows</span>
         <span>✓ Always Behind Apps (WorkerW)</span>
       </div>
