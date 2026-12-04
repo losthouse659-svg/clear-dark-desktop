@@ -1,3 +1,3 @@
 @echo off
-cd /d "C:\Users\Lokas\.gemini\antigravity\scratch\clear-dark-desktop"
+cd /d "%~dp0"
 start "" "node_modules\electron\dist\electron.exe" .

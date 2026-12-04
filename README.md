@@ -6,18 +6,33 @@
 
 Open-source OLED dark glassmorphism desktop replacement, live atmospheric weather engine, and Focus Mode productivity hub for Windows 10/11.
 
-## Preview
+## Feature Showcase
 
-| Desktop Dashboard | Focus Mode & App Blocker |
+| Live Desktop & Weather Dashboard | Focus Mode & App Blocker |
 | :---: | :---: |
-| ![Clear Dark Desktop Dashboard](assets/render_preview.png) | ![Clear Dark Desktop Focus Mode](assets/preview_focus.png) |
+| ![Clear Dark Desktop Home](assets/preview_home.png) | ![Clear Dark Desktop Focus Mode](assets/preview_focus.png) |
+
+| Steam 3D Coverflow Hub | Downloads Monitor |
+| :---: | :---: |
+| ![Steam 3D Coverflow Hub](assets/preview_steam.png) | ![Downloads Monitor](assets/preview_downloads.png) |
+
+| First-Run Zero-Config Onboarding (EN / CS) |
+| :---: |
+| ![First-Run Language Setup](assets/preview_setup.png) |
+
+## Zero-Config First-Run Setup
+
+When you clone this repository and launch it for the first time, **Clear Dark Desktop** greets you in English to choose your preferred interface language (**English** or **Čeština**). Once selected, it automatically configures everything else:
+- **Language & Localization** (`en` / `cs`)
+- **Auto-Start with Windows** (automatically registers startup via Electron/Windows Login Items)
+- **Always-in-Background Desktop Mode** (embeds behind desktop icons via `WorkerW` + periodic background watchdog so it never covers active application windows)
 
 ## Features
 
 - **Native Desktop Embedding (`WorkerW` + `DesktopFocus`)**:
   - Embeds directly behind Windows desktop icons via custom Win32/C# interop (`DesktopPin.cs`) without covering active application windows.
   - Solves `WS_CHILD` Electron keyboard focus via `DesktopFocus.cs` (`AttachThreadInput` + `SetFocus`), allowing direct typing into desktop inputs.
-  - First-run bilingual onboarding (**Czech / English**).
+  - Background watchdog & display-change listener keep the dashboard permanently pinned behind open apps.
 - **Focus Mode (Cyber-Zen & App Blocker)**:
   - Custom countdown timer with preset durations and manual **Hours / Minutes / Seconds** input.
   - **Floating Top Mini-Pill** (`always-on-top` expandable HUD) showing remaining time during active focus sessions.
@@ -46,9 +61,11 @@ npm install
 npm start
 ```
 
+Or launch quietly on Windows using portable `run-desktop.vbs` / `start.bat`.
+
 ## Architecture
 
-- `main.js` / `preload.js` — Electron main process, Win32 window pinning, Focus Mode process blocker, Spotify/Media & Steam bridges.
+- `main.js` / `preload.js` — Electron main process, Win32 window pinning, background watchdog, first-run auto-config, Focus Mode process blocker, Spotify/Media & Steam bridges.
 - `src/` — OLED glassmorphism UI (`index.html`, `style.css`, `app.js`), weather particle canvas, and Focus Mode HUD.
 - `DesktopPin.cs` / `DesktopFocus.cs` — Native C# Win32 utilities for `WorkerW` reparenting and keyboard focus routing.
 - `installer/` — Standalone Windows installer builder.

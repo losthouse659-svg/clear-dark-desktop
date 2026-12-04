@@ -205,17 +205,19 @@ function initLanguageSetup() {
     modal.style.display = 'flex';
   }
 
+  const finishFirstRun = async (lang) => {
+    applyAppLanguage(lang);
+    if (window.api && window.api.completeFirstRunSetup) {
+      try { await window.api.completeFirstRunSetup(lang); } catch {}
+    }
+    if (modal) modal.style.display = 'none';
+  };
+
   if (btnCs) {
-    btnCs.addEventListener('click', () => {
-      applyAppLanguage('cs');
-      if (modal) modal.style.display = 'none';
-    });
+    btnCs.addEventListener('click', () => finishFirstRun('cs'));
   }
   if (btnEn) {
-    btnEn.addEventListener('click', () => {
-      applyAppLanguage('en');
-      if (modal) modal.style.display = 'none';
-    });
+    btnEn.addEventListener('click', () => finishFirstRun('en'));
   }
 }
 

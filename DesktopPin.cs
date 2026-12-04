@@ -15,6 +15,7 @@ public class DesktopPin {
     public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
     [DllImport("user32.dll")] public static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
+    [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
     [DllImport("user32.dll")] public static extern int GetClassName(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
@@ -63,6 +64,11 @@ public class DesktopPin {
 
         int screenW = Screen.PrimaryScreen.Bounds.Width;
         int screenH = Screen.PrimaryScreen.Bounds.Height;
+
+        bool ifNeededOnly = args.Length > 1 && args[1] == "--if-needed";
+        if (ifNeededOnly && GetParent(hWnd) == parentToUse) {
+            return;
+        }
 
         long style = GetWindowLongPtr64(hWnd, GWL_STYLE).ToInt64();
         style = (style | WS_CHILD | WS_VISIBLE) & ~WS_POPUP;

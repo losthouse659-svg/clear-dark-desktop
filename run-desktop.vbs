@@ -1,5 +1,6 @@
+Set fso = CreateObject("Scripting.FileSystemObject")
 Set WshShell = CreateObject("WScript.Shell")
-appDir = "C:\Users\Lokas\.gemini\antigravity\scratch\clear-dark-desktop"
+appDir = fso.GetParentFolderName(WScript.ScriptFullName)
 electron = appDir & "\node_modules\electron\dist\electron.exe"
 WshShell.CurrentDirectory = appDir
 cmd = """" & electron & """ """ & appDir & """"

@@ -94,19 +94,32 @@ const APP_LAUNCHERS = {
   explorer: 'explorer.exe'
 };
 
-function pinToDesktop() {
+let backgroundWatchdogInterval = null;
+
+function pinToDesktop(ifNeeded = false) {
   if (!windowHwnd) return;
   const pinExe = path.join(__dirname, 'DesktopPin.exe');
   if (fs.existsSync(pinExe)) {
-    log(`Executing DesktopPin: ${windowHwnd}`);
-    execFile(pinExe, [windowHwnd], (err, stdout, stderr) => {
+    const args = ifNeeded ? [windowHwnd, '--if-needed'] : [windowHwnd];
+    if (!ifNeeded) log(`Executing DesktopPin: ${windowHwnd}`);
+    execFile(pinExe, args, (err, stdout) => {
       if (err) {
         log(`DesktopPin error: ${err.message}`);
-      } else {
+      } else if (!ifNeeded && stdout && stdout.trim()) {
         log(`DesktopPin output: ${stdout.trim()}`);
       }
     });
   }
+}
+
+function startBackgroundWatchdog() {
+  if (backgroundWatchdogInterval) return;
+  backgroundWatchdogInterval = setInterval(() => {
+    if (mainWindow && !mainWindow.isDestroyed() && windowHwnd) {
+      if (mainWindow.isAlwaysOnTop()) mainWindow.setAlwaysOnTop(false);
+      pinToDesktop(true);
+    }
+  }, 15000);
 }
 
 function startSpotifyHttpBridge() {
@@ -191,6 +204,22 @@ function startSpotifyHttpBridge() {
         }).catch(err => {
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: err.message }));
+        });
+      }
+      return;
+    }
+
+    if (req.method === 'GET' && req.url.startsWith('/capture-page')) {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:45789');
+      const outPath = parsedUrl.searchParams.get('path');
+      if (mainWindow && !mainWindow.isDestroyed() && outPath) {
+        mainWindow.webContents.capturePage().then(img => {
+          fs.writeFileSync(outPath, img.toPNG());
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'ok', path: outPath }));
+        }).catch(err => {
+          res.writeHead(500);
+          res.end(err.message);
         });
       }
       return;
@@ -305,6 +334,22 @@ function startSpotifyHttpBridge() {
         }).catch(err => {
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: err.message }));
+        });
+      }
+      return;
+    }
+
+    if (req.method === 'GET' && req.url.startsWith('/capture-page')) {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:45789');
+      const outPath = parsedUrl.searchParams.get('path');
+      if (mainWindow && !mainWindow.isDestroyed() && outPath) {
+        mainWindow.webContents.capturePage().then(img => {
+          fs.writeFileSync(outPath, img.toPNG());
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'ok', path: outPath }));
+        }).catch(err => {
+          res.writeHead(500);
+          res.end(err.message);
         });
       }
       return;
@@ -1566,6 +1611,39 @@ ipcMain.on('focus-desktop-input', () => {
   }
 });
 
+ipcMain.handle('complete-first-run-setup', async (_event, lang) => {
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: true,
+      path: process.execPath,
+      args: [app.getAppPath()]
+    });
+  } catch (e) {
+    log(`setLoginItemSettings error: ${e.message}`);
+  }
+
+  try {
+    const setupPath = path.join(app.getPath('userData'), 'setup-state.json');
+    fs.writeFileSync(setupPath, JSON.stringify({
+      language: lang === 'en' ? 'en' : 'cs',
+      autoStart: true,
+      alwaysBackground: true,
+      configuredAt: new Date().toISOString()
+    }, null, 2));
+  } catch (e) {
+    log(`setup-state write error: ${e.message}`);
+  }
+
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setAlwaysOnTop(false);
+    mainWindow.setSkipTaskbar(true);
+  }
+  pinToDesktop(false);
+  startBackgroundWatchdog();
+
+  return { success: true, autoStart: true, alwaysBackground: true };
+});
+
 // ============================================================================
 // FOCUS MODE: Game/App Blocker, CapCut Auto-Launcher & Floating Top Pill
 // ============================================================================
@@ -1838,6 +1916,13 @@ app.whenReady().then(() => {
   } catch (e) {}
   startSpotifyHttpBridge();
   createWindow();
+  startBackgroundWatchdog();
+
+  try {
+    screen.on('display-metrics-changed', () => {
+      setTimeout(() => pinToDesktop(false), 300);
+    });
+  } catch {}
 
   try {
     globalShortcut.register('CommandOrControl+Alt+D', () => {
