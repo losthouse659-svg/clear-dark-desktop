@@ -205,7 +205,7 @@ function shouldTranslateString(str) {
 
 function collectTranslatableTargets() {
   const targets = [];
-  const skipSelector = '#languageSetupModal, .dot-text-banner, #clockTime, #clockDate, #focusCountdownDisplay, #focusBreakdownDisplay, #mediaTitle, #mediaArtist, .ws-val, script, style, svg';
+  const skipSelector = '#languageSetupModal, .dot-text-banner, #clockTime, #clockDate, #focusCountdownDisplay, #focusBreakdownDisplay, #mediaTitle, #mediaArtist, #wslText, #wslCoordsText, #wslModeTag, #wslIcon, #wmmTeleXmasVal, #wmmTeleFlakesVal, #wmmTeleDepthVal, #wmmTeleFpsVal, .ws-val, script, style, svg';
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
   let node;
   while ((node = walker.nextNode())) {
@@ -313,8 +313,15 @@ async function applyAppLanguage(lang) {
   setBtnText('btnOpenWinterSettings', 'Nastavení', 'Settings');
   setBtnText('btnWallpaper', 'Tapeta', 'Wallpaper');
 
-  // Auto-translate full DOM via local cache + internet API
+  // Auto-translate full DOM via local cache + internet API (skip API translation when already native CS/EN unless missing)
   const targets = collectTranslatableTargets();
+  if (langCode === 'cs') {
+    targets.forEach(t => {
+      if (t.type === 'text') t.node.nodeValue = `${t.lead}${t.key}${t.trail}`;
+      else if (t.type === 'attr') t.el.setAttribute(t.attr, t.key);
+    });
+    return;
+  }
   let dict = {};
   try {
     const lsRaw = localStorage.getItem(`clear_dark_i18n_${langCode}`);

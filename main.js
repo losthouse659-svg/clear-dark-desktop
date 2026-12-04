@@ -817,36 +817,127 @@ function resolveWeatherModeFromCondition(rawDesc, tempC) {
   return 'clearDay';
 }
 
+function wmoCodeToCondition(code) {
+  const c = Number(code);
+  if (c === 0) return 'Clear';
+  if (c === 1 || c === 2) return 'Partly cloudy';
+  if (c === 3) return 'Overcast';
+  if (c === 45 || c === 48) return 'Fog';
+  if ((c >= 51 && c <= 57)) return 'Drizzle';
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'Rain';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'Snow';
+  if (c >= 95) return 'Thunderstorm';
+  return 'Partly cloudy';
+}
+
 function fetchWeather() {
-  // If exact coordinates not yet received from renderer, auto-detect location via IP
   if (!userCoordinates) {
-    const geoReq = https.get('https://ipapi.co/json/', { headers: { 'User-Agent': 'curl/7.68.0' }, timeout: 3500 }, (res) => {
+    const req = http.get('http://ip-api.com/json/?fields=status,city,lat,lon', { timeout: 4000 }, (res) => {
       let geoData = '';
       res.on('data', chunk => geoData += chunk);
       res.on('end', () => {
         try {
           const geoJson = JSON.parse(geoData);
-          if (geoJson.latitude && geoJson.longitude) {
+          if (geoJson && geoJson.status === 'success' && geoJson.lat && geoJson.lon) {
             userCoordinates = {
-              lat: geoJson.latitude,
-              lon: geoJson.longitude,
-              city: geoJson.city || 'Ostrava'
+              lat: Number(geoJson.lat),
+              lon: Number(geoJson.lon),
+              city: geoJson.city || 'Detected Location'
             };
-            log(`[Geolocation Auto-IP] Detected location: ${userCoordinates.city} (${userCoordinates.lat}, ${userCoordinates.lon})`);
+            log(`[Geolocation Auto-IP] Detected location via ip-api: ${userCoordinates.city} (${userCoordinates.lat}, ${userCoordinates.lon})`);
+            queryWttrWeather();
+            return;
           }
         } catch (e) {}
-        queryWttrWeather();
+        fetchGeoFallbackIpWhoIs();
       });
     });
-    geoReq.on('error', () => queryWttrWeather());
-    geoReq.on('timeout', () => { geoReq.destroy(); queryWttrWeather(); });
+    req.on('error', () => fetchGeoFallbackIpWhoIs());
+    req.on('timeout', () => { req.destroy(); fetchGeoFallbackIpWhoIs(); });
     return;
   }
   queryWttrWeather();
 }
 
+function fetchGeoFallbackIpWhoIs() {
+  const req = https.get('https://ipwho.is/', { timeout: 4000 }, (res) => {
+    let data = '';
+    res.on('data', chunk => data += chunk);
+    res.on('end', () => {
+      try {
+        const j = JSON.parse(data);
+        if (j && j.success && j.latitude && j.longitude) {
+          userCoordinates = {
+            lat: Number(j.latitude),
+            lon: Number(j.longitude),
+            city: j.city || 'Detected Location'
+          };
+          log(`[Geolocation Fallback] Detected location via ipwho.is: ${userCoordinates.city}`);
+        }
+      } catch {}
+      queryWttrWeather();
+    });
+  });
+  req.on('error', () => queryWttrWeather());
+  req.on('timeout', () => { req.destroy(); queryWttrWeather(); });
+}
+
+function emitWeatherPayload(tempC, rawDesc) {
+  const detectedMode = resolveWeatherModeFromCondition(rawDesc, tempC);
+  const detectedCity = (userCoordinates && userCoordinates.city) ? userCoordinates.city : 'Prague';
+  const payload = {
+    city: detectedCity,
+    temp: `${Math.round(Number(tempC))}°C`,
+    desc: translateWeather(rawDesc),
+    rawDesc,
+    icon: getWeatherIcon(rawDesc),
+    weatherMode: detectedMode,
+    isAuto: isAutoWeatherActive,
+    coords: userCoordinates
+  };
+  latestWeatherState = payload;
+
+  if (isAutoWeatherActive && detectedMode !== currentWeatherMode) {
+    currentWeatherMode = detectedMode;
+    log(`[Weather Auto] Live condition "${rawDesc}" (${payload.temp} in ${detectedCity}) mapped to mode: ${currentWeatherMode}`);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('weather-mode-change', currentWeatherMode);
+    }
+    if (overlayWindow && !overlayWindow.isDestroyed()) {
+      overlayWindow.webContents.send('weather-mode-change', currentWeatherMode);
+    }
+  }
+
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('weather-update', payload);
+  }
+}
+
 function queryWttrWeather() {
-  const queryTarget = userCoordinates ? `${userCoordinates.lat.toFixed(4)},${userCoordinates.lon.toFixed(4)}` : '49.2089,16.4847';
+  const lat = userCoordinates ? userCoordinates.lat.toFixed(4) : '50.0755';
+  const lon = userCoordinates ? userCoordinates.lon.toFixed(4) : '14.4378';
+  const openMeteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day`;
+
+  const omReq = https.get(openMeteoUrl, { timeout: 5000 }, (res) => {
+    let data = '';
+    res.on('data', chunk => data += chunk);
+    res.on('end', () => {
+      try {
+        const json = JSON.parse(data);
+        if (json && json.current && typeof json.current.temperature_2m !== 'undefined') {
+          const rawDesc = wmoCodeToCondition(json.current.weather_code);
+          emitWeatherPayload(json.current.temperature_2m, rawDesc);
+          return;
+        }
+      } catch {}
+      queryWttrFallback(`${lat},${lon}`);
+    });
+  });
+  omReq.on('error', () => queryWttrFallback(`${lat},${lon}`));
+  omReq.on('timeout', () => { omReq.destroy(); queryWttrFallback(`${lat},${lon}`); });
+}
+
+function queryWttrFallback(queryTarget) {
   const req = https.get(`https://wttr.in/${queryTarget}?format=j1`, {
     headers: { 'User-Agent': 'curl/7.68.0' },
     timeout: 5000
@@ -857,43 +948,11 @@ function queryWttrWeather() {
       try {
         const json = JSON.parse(data);
         const cur = json.current_condition[0];
-        const temp = cur.temp_C;
-        const desc = cur.weatherDesc[0].value;
-        const detectedMode = resolveWeatherModeFromCondition(desc, temp);
-        
-        let detectedCity = 'Brno-Žebětín';
-        if (userCoordinates && userCoordinates.city) {
-          detectedCity = userCoordinates.city;
-        } else if (json.nearest_area && json.nearest_area[0] && json.nearest_area[0].areaName && json.nearest_area[0].areaName[0].value) {
-          detectedCity = json.nearest_area[0].areaName[0].value;
+        if (!userCoordinates || !userCoordinates.city) {
+          const area = json.nearest_area?.[0]?.areaName?.[0]?.value;
+          if (area) userCoordinates = { ...(userCoordinates || {}), city: area };
         }
-
-        const payload = {
-          city: detectedCity,
-          temp: `${temp}°C`,
-          desc: translateWeather(desc),
-          rawDesc: desc,
-          icon: getWeatherIcon(desc),
-          weatherMode: detectedMode,
-          isAuto: isAutoWeatherActive,
-          coords: userCoordinates
-        };
-        latestWeatherState = payload;
-        
-        if (isAutoWeatherActive && detectedMode !== currentWeatherMode) {
-          currentWeatherMode = detectedMode;
-          log(`[Weather Auto] Live condition "${desc}" (${temp}°C in ${detectedCity}) mapped to mode: ${currentWeatherMode}`);
-          if (mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.webContents.send('weather-mode-change', currentWeatherMode);
-          }
-          if (overlayWindow && !overlayWindow.isDestroyed()) {
-            overlayWindow.webContents.send('weather-mode-change', currentWeatherMode);
-          }
-        }
-        
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('weather-update', payload);
-        }
+        emitWeatherPayload(cur.temp_C, cur.weatherDesc[0].value);
       } catch (e) {}
     });
   });
@@ -1562,17 +1621,35 @@ ipcMain.handle('get-auto-weather-enabled', async () => {
 
 ipcMain.on('update-user-location', (_event, coords) => {
   if (coords && coords.lat && coords.lon) {
+    const lat = Number(coords.lat);
+    const lon = Number(coords.lon);
     userCoordinates = {
-      lat: coords.lat,
-      lon: coords.lon,
-      city: coords.city || 'Brno-Žebětín'
+      lat,
+      lon,
+      city: coords.city || (userCoordinates && userCoordinates.city) || ''
     };
-    log(`[Geolocation GPS] Received exact user coords: ${coords.lat.toFixed(4)}, ${coords.lon.toFixed(4)} (${userCoordinates.city})`);
+    if (!userCoordinates.city) {
+      https.get(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=cs`, { timeout: 3500 }, (res) => {
+        let d = '';
+        res.on('data', c => d += c);
+        res.on('end', () => {
+          try {
+            const j = JSON.parse(d);
+            const city = j.city || j.locality || j.principalSubdivision;
+            if (city && userCoordinates) userCoordinates.city = city;
+          } catch {}
+          fetchWeather();
+        });
+      }).on('error', () => fetchWeather());
+      return;
+    }
+    log(`[Geolocation GPS] Received exact user coords: ${lat.toFixed(4)}, ${lon.toFixed(4)} (${userCoordinates.city})`);
     fetchWeather();
   }
 });
 
 ipcMain.on('refresh-weather', () => {
+  userCoordinates = null;
   fetchWeather();
 });
 
