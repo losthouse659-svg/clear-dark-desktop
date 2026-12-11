@@ -95,6 +95,113 @@ const APP_LAUNCHERS = {
 };
 
 let backgroundWatchdogInterval = null;
+let monitorsStarted = false;
+let isPausedForGame = false;
+let isManuallyHidden = false;
+let activeBlockingGame = null;
+let autoGameModeEnabled = true;
+let gameWatchdogInterval = null;
+
+const GAME_PROCESS_NAMES = [
+  'cs2.exe',
+  'csgo.exe',
+  'gta5.exe',
+  'playgtav.exe',
+  'gta5_enhanced.exe',
+  'gtavlauncher.exe',
+  'rdr2.exe',
+  'valorant-win64-shipping.exe',
+  'rocketleague.exe',
+  'forzahorizon5.exe',
+  'cyberpunk2077.exe',
+  'witcher3.exe',
+  'doom.exe',
+  'doometernalx64vk.exe',
+  'eurotrucks2.exe',
+  'acs.exe',
+  'drt.exe'
+];
+
+function isAppSuspended() {
+  return isPausedForGame || isManuallyHidden;
+}
+
+function suspendDesktop(reason, gameName = null) {
+  if (reason === 'game') {
+    isPausedForGame = true;
+    activeBlockingGame = gameName;
+    log(`[GameMode] Suspending Clear Dark Desktop for game: ${gameName}`);
+  } else if (reason === 'manual') {
+    isManuallyHidden = true;
+    log('[Manual] Hiding/pausing Clear Dark Desktop');
+  }
+
+  try {
+    if (overlayWindow && !overlayWindow.isDestroyed()) {
+      overlayWindow.destroy();
+      overlayWindow = null;
+    }
+  } catch {}
+
+  try {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.destroy();
+      mainWindow = null;
+      windowHwnd = null;
+    }
+  } catch {}
+
+  updateTrayMenu();
+}
+
+function resumeDesktop() {
+  if (isAppSuspended()) return;
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    log('[GameMode] Resuming Clear Dark Desktop');
+    createWindow();
+  }
+  updateTrayMenu();
+}
+
+function checkRunningGames(callback) {
+  execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true }, (err, stdout) => {
+    if (err || !stdout) {
+      if (callback) callback(null);
+      return;
+    }
+    const lower = stdout.toLowerCase();
+    let detected = null;
+    for (const proc of GAME_PROCESS_NAMES) {
+      if (lower.includes(`"${proc}"`)) {
+        detected = proc;
+        break;
+      }
+    }
+
+    if (autoGameModeEnabled) {
+      if (detected && !isPausedForGame) {
+        suspendDesktop('game', detected);
+      } else if (!detected && isPausedForGame) {
+        isPausedForGame = false;
+        activeBlockingGame = null;
+        resumeDesktop();
+      }
+    } else if (isPausedForGame) {
+      isPausedForGame = false;
+      activeBlockingGame = null;
+      resumeDesktop();
+    }
+
+    if (callback) callback(detected);
+  });
+}
+
+function startGameWatchdog() {
+  if (gameWatchdogInterval) return;
+  gameWatchdogInterval = setInterval(() => {
+    checkRunningGames();
+  }, 3000);
+}
 
 function pinToDesktop(ifNeeded = false) {
   if (!windowHwnd) return;
@@ -525,6 +632,7 @@ function createWindow() {
     }
   });
 
+  mainWindow.setSkipTaskbar(true);
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
 
   mainWindow.webContents.on('console-message', (_e, _level, message) => {
@@ -532,6 +640,7 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    mainWindow.setSkipTaskbar(true);
     mainWindow.show();
     const handleBuf = mainWindow.getNativeWindowHandle();
     const hwndDecimal = handleBuf.readBigInt64LE ? handleBuf.readBigInt64LE(0).toString(10) : handleBuf.readInt32LE(0).toString(10);
@@ -545,7 +654,16 @@ function createWindow() {
   });
 
   mainWindow.on('show', () => {
+    mainWindow.setSkipTaskbar(true);
     log('mainWindow show event fired');
+  });
+
+  mainWindow.on('focus', () => {
+    mainWindow.setSkipTaskbar(true);
+  });
+
+  mainWindow.on('restore', () => {
+    mainWindow.setSkipTaskbar(true);
   });
 
   // When minimize is attempted (e.g. Win+D), keep window restored on desktop
@@ -587,13 +705,16 @@ function createWindow() {
     fs.appendFileSync(path.join(__dirname, 'error.log'), `Tray error: ${err.message}\n`);
   }
 
-  // Start background monitoring loops
-  startSystemStatsMonitor();
-  startRunningAppsMonitor();
-  startInstalledGamesMonitor();
-  startWindowLedgesMonitor();
-  fetchWeather();
-  setInterval(fetchWeather, 10 * 60 * 1000); // every 10 mins
+  // Start background monitoring loops once
+  if (!monitorsStarted) {
+    monitorsStarted = true;
+    startSystemStatsMonitor();
+    startRunningAppsMonitor();
+    startInstalledGamesMonitor();
+    startWindowLedgesMonitor();
+    fetchWeather();
+    setInterval(fetchWeather, 10 * 60 * 1000); // every 10 mins
+  }
 }
 
 function createOverlayWindow() {
@@ -978,30 +1099,50 @@ function startRunningAppsMonitor() {
   }, 4000);
 }
 
-function createTray() {
-  const iconPath = path.join(__dirname, 'assets', 'icon.ico');
-  let iconToUse = null;
-  if (fs.existsSync(iconPath)) {
-    iconToUse = nativeImage.createFromPath(iconPath);
-  }
+function updateTrayMenu() {
+  if (!tray) return;
 
-  if (!iconToUse || iconToUse.isEmpty()) {
-    const pngPath = path.join(__dirname, 'assets', 'icon.png');
-    if (fs.existsSync(pngPath)) {
-      iconToUse = nativeImage.createFromPath(pngPath);
-    }
-  }
-
-  if (!iconToUse) return;
-
-  tray = new Tray(iconToUse);
-  tray.setToolTip('Clear Dark Desktop Dashboard');
+  const statusText = isPausedForGame
+    ? `Clear Dark Desktop (Pozastaveno: ${activeBlockingGame})`
+    : isManuallyHidden
+      ? 'Clear Dark Desktop (Skryto)'
+      : 'Clear Dark Desktop Dashboard';
+  tray.setToolTip(statusText);
 
   const contextMenu = Menu.buildFromTemplate([
     {
+      label: isManuallyHidden ? 'Obnovit pozadí (Zobrazit)' : 'Skrýt / Pozastavit pozadí (Ctrl+Alt+H)',
+      click: () => {
+        if (isManuallyHidden) {
+          isManuallyHidden = false;
+          resumeDesktop();
+        } else {
+          suspendDesktop('manual');
+        }
+      }
+    },
+    {
+      label: 'Automaticky vypnout při hrách (CS2, GTA...)',
+      type: 'checkbox',
+      checked: autoGameModeEnabled,
+      click: (menuItem) => {
+        autoGameModeEnabled = menuItem.checked;
+        if (!autoGameModeEnabled && isPausedForGame) {
+          isPausedForGame = false;
+          activeBlockingGame = null;
+          resumeDesktop();
+        } else if (autoGameModeEnabled) {
+          checkRunningGames();
+        }
+        updateTrayMenu();
+      }
+    },
+    { type: 'separator' },
+    {
       label: 'Zobrazit dashboard na ploše',
       click: () => {
-        if (!mainWindow) {
+        isManuallyHidden = false;
+        if (!mainWindow || mainWindow.isDestroyed()) {
           createWindow();
           return;
         }
@@ -1031,9 +1172,39 @@ function createTray() {
   ]);
 
   tray.setContextMenu(contextMenu);
+}
+
+function createTray() {
+  if (tray) {
+    updateTrayMenu();
+    return;
+  }
+
+  const iconPath = path.join(__dirname, 'assets', 'icon.ico');
+  let iconToUse = null;
+  if (fs.existsSync(iconPath)) {
+    iconToUse = nativeImage.createFromPath(iconPath);
+  }
+
+  if (!iconToUse || iconToUse.isEmpty()) {
+    const pngPath = path.join(__dirname, 'assets', 'icon.png');
+    if (fs.existsSync(pngPath)) {
+      iconToUse = nativeImage.createFromPath(pngPath);
+    }
+  }
+
+  if (!iconToUse) return;
+
+  tray = new Tray(iconToUse);
+  updateTrayMenu();
   tray.on('click', () => {
+    if (isManuallyHidden) {
+      isManuallyHidden = false;
+      resumeDesktop();
+      return;
+    }
     if (!mainWindow) {
-      createWindow();
+      if (!isPausedForGame) createWindow();
       return;
     }
     setTimeout(() => {
@@ -2242,8 +2413,14 @@ app.whenReady().then(() => {
     });
   } catch (e) {}
   startSpotifyHttpBridge();
-  createWindow();
+  createTray();
   startBackgroundWatchdog();
+  startGameWatchdog();
+  checkRunningGames((detectedGame) => {
+    if (!detectedGame) {
+      createWindow();
+    }
+  });
 
   try {
     screen.on('display-metrics-changed', () => {
@@ -2253,9 +2430,20 @@ app.whenReady().then(() => {
 
   try {
     globalShortcut.register('CommandOrControl+Alt+D', () => {
-      if (mainWindow) {
-        mainWindow.show();
-        mainWindow.focus();
+      isManuallyHidden = false;
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        if (!isPausedForGame) createWindow();
+        return;
+      }
+      mainWindow.show();
+      mainWindow.focus();
+    });
+    globalShortcut.register('CommandOrControl+Alt+H', () => {
+      if (isManuallyHidden) {
+        isManuallyHidden = false;
+        resumeDesktop();
+      } else {
+        suspendDesktop('manual');
       }
     });
   } catch (err) {
@@ -2263,7 +2451,7 @@ app.whenReady().then(() => {
   }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0 && !isAppSuspended()) createWindow();
   });
 });
 
@@ -2272,5 +2460,6 @@ app.on('will-quit', () => {
 });
 
 app.on('window-all-closed', () => {
+  if (isAppSuspended()) return;
   if (process.platform !== 'darwin') app.quit();
 });

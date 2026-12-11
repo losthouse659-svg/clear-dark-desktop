@@ -24,11 +24,16 @@ public class DesktopPin {
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")] public static extern IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
     const int GWL_STYLE = -16;
+    const int GWL_EXSTYLE = -20;
     const long WS_CHILD = 0x40000000L;
     const long WS_POPUP = 0x80000000L;
     const long WS_VISIBLE = 0x10000000L;
+    const long WS_EX_TOOLWINDOW = 0x00000080L;
+    const long WS_EX_APPWINDOW = 0x00040000L;
     static readonly IntPtr HWND_TOP = new IntPtr(0);
     const uint SWP_SHOWWINDOW = 0x0040;
+    const uint SWP_NOACTIVATE = 0x0010;
+    const uint SWP_FRAMECHANGED = 0x0020;
 
     public static void Main(string[] args) {
         if (args.Length < 1) {
@@ -66,9 +71,14 @@ public class DesktopPin {
         int screenH = Screen.PrimaryScreen.Bounds.Height;
 
         bool ifNeededOnly = args.Length > 1 && args[1] == "--if-needed";
-        if (ifNeededOnly && GetParent(hWnd) == parentToUse) {
+        long curEx = GetWindowLongPtr64(hWnd, GWL_EXSTYLE).ToInt64();
+        bool hasToolStyle = (curEx & WS_EX_TOOLWINDOW) != 0 && (curEx & WS_EX_APPWINDOW) == 0;
+        if (ifNeededOnly && GetParent(hWnd) == parentToUse && hasToolStyle) {
             return;
         }
+
+        long exStyle = (curEx | WS_EX_TOOLWINDOW) & ~WS_EX_APPWINDOW;
+        SetWindowLongPtr64(hWnd, GWL_EXSTYLE, new IntPtr(exStyle));
 
         long style = GetWindowLongPtr64(hWnd, GWL_STYLE).ToInt64();
         style = (style | WS_CHILD | WS_VISIBLE) & ~WS_POPUP;
@@ -78,7 +88,7 @@ public class DesktopPin {
         Console.WriteLine(string.Format("Reparented 0x{0:X} to Desktop WorkerW 0x{1:X}. Previous: 0x{2:X}", hwndVal, parentToUse.ToInt64(), prev.ToInt64()));
 
         ShowWindow(hWnd, 9); // SW_RESTORE
-        SetWindowPos(hWnd, HWND_TOP, 0, 0, screenW, screenH, SWP_SHOWWINDOW);
+        SetWindowPos(hWnd, HWND_TOP, 0, 0, screenW, screenH, SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_FRAMECHANGED);
         Console.WriteLine("DesktopPin successfully positioned window as permanent desktop background.");
     }
 }
