@@ -32,6 +32,7 @@ enum UserEvent {
     EmitPill { channel: String, payload: Value },
     EvalMain { js: String },
     FocusShowPill { show: bool, expanded: bool },
+    PinDesktop,
     QuitApp,
 }
 
@@ -773,8 +774,10 @@ fn start_background_loops(state: Arc<Mutex<SharedState>>, proxy: EventLoopProxy<
 
             // Refresh weather every 10 minutes
             if tick % 400 == 1 {
+                rlog("Fetching weather...");
                 let coords = st1.lock().unwrap().user_coords.clone();
                 if let Some(w) = weather::fetch_weather(coords, is_auto_weather) {
+                    rlog(&format!("Weather fetched: {}", w.city));
                     let mut s = st1.lock().unwrap();
                     s.user_coords = w.coords.clone();
                     s.latest_weather = Some(w.clone());
@@ -823,8 +826,20 @@ fn load_tray_icon(app_root: &Path) -> Option<Icon> {
     Icon::from_rgba(rgba, 16, 16).ok()
 }
 
+fn rlog(msg: &str) {
+    let p = std::env::temp_dir().join("cdd_rust.log");
+    if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(p) {
+        let _ = writeln!(f, "[{}] {}", now_ms(), msg);
+    }
+}
+
 fn main() {
+    std::panic::set_hook(Box::new(|info| {
+        rlog(&format!("PANIC: {}", info));
+    }));
+    rlog("Starting Clear Dark Desktop (Rust)");
     let app_root = find_app_root();
+    rlog(&format!("app_root = {:?}", app_root));
     let (sw, sh) = win32::screen_size();
 
     let state = Arc::new(Mutex::new(SharedState {
@@ -886,7 +901,7 @@ fn main() {
 
     let main_hwnd = main_window.hwnd() as isize;
     state.lock().unwrap().main_hwnd = main_hwnd;
-    win32::pin_to_desktop(main_hwnd, false);
+    rlog(&format!("main_hwnd = 0x{:X}", main_hwnd));
 
     let root_main = app_root.clone();
     let st_main = state.clone();
@@ -897,9 +912,16 @@ fn main() {
         .with_ipc_handler(move |req| {
             handle_ipc_message(req.body(), st_main.clone(), px_main.clone());
         })
-        .with_url("cd://localhost/src/index.html")
+        .with_url("http://cd.localhost/src/index.html")
         .build(&main_window)
         .expect("Failed to create main WebView");
+    rlog("main_webview created");
+
+    let px_pin = proxy.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(350));
+        let _ = px_pin.send_event(UserEvent::PinDesktop);
+    });
 
     // 2. Focus Pill Floating Window (hidden until Focus Mode active)
     let pill_window: Window = WindowBuilder::new()
@@ -927,7 +949,7 @@ fn main() {
         .with_ipc_handler(move |req| {
             handle_ipc_message(req.body(), st_pill.clone(), px_pill.clone());
         })
-        .with_url("cd://localhost/src/focus-pill.html")
+        .with_url("http://cd.localhost/src/focus-pill.html")
         .build(&pill_window)
         .expect("Failed to create pill WebView");
 
@@ -981,6 +1003,10 @@ fn main() {
                         pill_window.set_always_on_top(true);
                     }
                 }
+                UserEvent::PinDesktop => {
+                    rlog("Pinning main_hwnd to WorkerW");
+                    win32::pin_to_desktop(main_hwnd, false);
+                }
                 UserEvent::QuitApp => {
                     *control_flow = ControlFlow::Exit;
                 }
@@ -989,6 +1015,7 @@ fn main() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
+                rlog("CloseRequested received!");
                 *control_flow = ControlFlow::Exit;
             }
             _ => {}
