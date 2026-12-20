@@ -2791,8 +2791,8 @@ function createGuiSnowSplat(x, y, radius) {
 let currentFlakeCount = 210;
 let currentShovelRadius = 75;
 let isFpsFree = false;
-let isIciclesEnabled = true;
-let isEdgeFrostEnabled = true;
+let isIciclesEnabled = false;
+let isEdgeFrostEnabled = false;
 try {
   const savedFlakes = localStorage.getItem('clear_dark_snow_count');
   if (savedFlakes) currentFlakeCount = Math.max(50, Math.min(600, parseInt(savedFlakes, 10) || 210));
@@ -3873,15 +3873,15 @@ function initWinterMainMenu() {
       globalWindDrift = 0.0;
       currentShovelRadius = 75;
       isFpsFree = false;
-      isIciclesEnabled = true;
-      isEdgeFrostEnabled = true;
+      isIciclesEnabled = false;
+      isEdgeFrostEnabled = false;
 
       try {
         localStorage.setItem('clear_dark_snow_count', '220');
         localStorage.setItem('clear_dark_shovel_radius', '75');
         localStorage.setItem('clear_dark_fps_free', 'false');
-        localStorage.setItem('clear_dark_icicles_enabled', 'true');
-        localStorage.setItem('clear_dark_edge_frost_enabled', 'true');
+        localStorage.setItem('clear_dark_icicles_enabled', 'false');
+        localStorage.setItem('clear_dark_edge_frost_enabled', 'false');
       } catch {}
 
       applySnowFlakesCount(220);
