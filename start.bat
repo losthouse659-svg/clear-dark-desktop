@@ -1,3 +1,7 @@
 @echo off
 cd /d "%~dp0"
-start "" "node_modules\electron\dist\electron.exe" .
+if exist "clear-dark-desktop.exe" (
+  start "" "clear-dark-desktop.exe"
+) else (
+  start "" "node_modules\electron\dist\electron.exe" .
+)

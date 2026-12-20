@@ -128,7 +128,39 @@ document.addEventListener('DOMContentLoaded', () => {
   initFocusMode();
   initCyberSFX();
   initAudioVisualizer();
+  initGameSensorUI();
 });
+
+window.isGameSensorEcoActive = false;
+function initGameSensorUI() {
+  const pill = document.getElementById('gameSensorPill');
+  const txt = document.getElementById('gameSensorText');
+  const applyState = (gs) => {
+    if (!gs) return;
+    const gaming = !!gs.gaming;
+    window.isGameSensorEcoActive = gaming;
+    if (pill && txt) {
+      if (gaming) {
+        const name = gs.activeGame ? String(gs.activeGame).slice(0, 22) : 'Game';
+        txt.textContent = `Eco Boost: ${name}`;
+        pill.style.borderColor = 'rgba(34, 211, 238, 0.75)';
+        pill.style.background = 'rgba(16, 185, 129, 0.16)';
+        pill.style.color = '#6ee7b7';
+      } else {
+        txt.textContent = 'Sensor: Ready';
+        pill.style.borderColor = 'rgba(0, 216, 255, 0.22)';
+        pill.style.background = '';
+        pill.style.color = '';
+      }
+    }
+  };
+  if (window.api && window.api.onGameSensorUpdate) {
+    window.api.onGameSensorUpdate(applyState);
+  }
+  if (window.api && window.api.getGameSensorState) {
+    window.api.getGameSensorState().then(applyState).catch(() => {});
+  }
+}
 
 const ALL_APP_LANGUAGES = [
   { code: 'en', flag: '🇬🇧', native: 'English', en: 'English' },
@@ -5887,6 +5919,11 @@ function initSnowCanvas() {
   let snowSimTick = 0;
 
   function animate(now) {
+    if (window.isGameSensorEcoActive) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setTimeout(() => { snowAnimId = requestAnimationFrame(animate); }, 1000);
+      return;
+    }
     const isAnyWeatherActive = isAutoWeatherEnabled || (currentWeatherMode && currentWeatherMode !== 'none');
     if (!isWinterMode && !isAnyWeatherActive) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
